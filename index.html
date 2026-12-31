@@ -11,7 +11,7 @@
       --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b;
       --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --accent-2: #2563eb;
       --border: rgba(148, 163, 184, 0.16); --danger: #ef4444; --ok: #10b981;
-      --mine-bg: #0F172A; --peer-bg: #1E293B; --ring: rgba(59, 130, 246, 0.28);
+      --mine-bg: #064e3b; --peer-bg: #065f46; --ring: rgba(59, 130, 246, 0.28);
       --gold-border: #d4af37; --gold-bright: #f5d77f; --gold-glow: rgba(212, 175, 55, 0.34);
     }
     body[data-theme="ocean"] { --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b; --accent: #3b82f6; --accent-2: #2563eb; --ring: rgba(59, 130, 246, 0.28); }
@@ -44,7 +44,21 @@
       }
     }
 
-    .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    /* Subtle Watermark */
+    .watermark-layer {
+      position: absolute; inset: 0; z-index: 1;
+      pointer-events: none; overflow: hidden;
+      display: grid; place-items: center;
+    }
+    .watermark-text {
+      font-size: 1.55rem; font-weight: 800; letter-spacing: 0.22em;
+      color: rgba(245, 215, 127, 0.065);
+      transform: rotate(-24deg);
+      white-space: nowrap; user-select: none;
+      text-align: center; line-height: 2.6;
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; min-height: 0; position: relative; z-index: 2; }
     .screen.active { display: flex; animation: fadeIn 0.16s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -115,16 +129,9 @@
       font-size: 0.72rem; font-weight: 700; line-height: 1.2;
       white-space: nowrap; flex-shrink: 0; max-width: 100%;
     }
-    .status-oval.offline {
-      background: #15803d; opacity: 0.95;
-    }
-    .status-oval.typing {
-      background: #059669;
-    }
-    .presence-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #dcfce7; display: inline-block; flex-shrink: 0;
-    }
+    .status-oval.offline { background: #15803d; opacity: 0.95; }
+    .status-oval.typing { background: #059669; }
+    .presence-dot { width: 7px; height: 7px; border-radius: 50%; background: #dcfce7; display: inline-block; flex-shrink: 0; }
 
     .top-btns { display: flex; gap: 4px; flex-shrink: 0; }
     .pill-btn {
@@ -137,8 +144,18 @@
 
     .theme-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 14px; background: rgba(0,0,0,0.22); border-bottom: 1px solid var(--border);
-      font-size: 0.73rem; color: var(--muted);
+      padding: 6px 12px; background: rgba(0,0,0,0.22); border-bottom: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .auto-del-btn {
+      border: 1px solid rgba(245, 215, 127, 0.45);
+      background: rgba(22, 163, 74, 0.25); color: #bbf7d0;
+      border-radius: 999px; padding: 3px 9px; font-size: 0.69rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .auto-del-btn.off {
+      background: rgba(100, 116, 139, 0.25); color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.35);
     }
     .theme-pills { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .theme-pills::-webkit-scrollbar { display: none; }
@@ -304,11 +321,19 @@
 </head>
 <body data-theme="ocean">
   <div class="phone-frame">
+    <div class="watermark-layer" aria-hidden="true">
+      <div class="watermark-text">
+        HAPPY NEW YEAR 2027<br />
+        HAPPY NEW YEAR 2027<br />
+        HAPPY NEW YEAR 2027
+      </div>
+    </div>
+
     <section id="loginScreen" class="screen active">
       <div class="login-box">
         <div class="app-icon">AB</div>
         <h1>AB Connect Pro</h1>
-        <div class="subtitle">Private 2-User Chat • 20s Seen Auto-Clear</div>
+        <div class="subtitle">Private 2-User Chat • 24h Auto-Clear Option</div>
 
         <div class="theme-row">
           <button class="theme-dot active" type="button" data-theme="ocean" title="Ocean Blue"></button>
@@ -345,7 +370,7 @@
           <button id="signInBtn" class="btn-primary" type="submit">Sign In</button>
           <div id="loginErr" role="alert"></div>
         </form>
-        <div class="footer-note">Project: xychat-515e0 • Private 2-User Build</div>
+        <div class="footer-note">Project: xychat-515e0 • HAPPY NEW YEAR 2027</div>
       </div>
     </section>
 
@@ -369,7 +394,7 @@
       </div>
 
       <div class="theme-bar">
-        <span>Auto-Clear: 20s after Seen</span>
+        <button id="autoDelToggleBtn" class="auto-del-btn" type="button">24h Auto-Del: ON</button>
         <div class="theme-pills">
           <button class="theme-pill active" type="button" data-theme="ocean">Ocean</button>
           <button class="theme-pill" type="button" data-theme="emerald">Emerald</button>
@@ -472,8 +497,7 @@
     ];
 
     const ROOM_ID = "ab-private-room-v2";
-    const SEEN_TTL_MS = 20 * 1000;
-    const UNSEEN_MAX_24H_MS = 24 * 60 * 60 * 1000;
+    const MSG_TTL_24H_MS = 24 * 60 * 60 * 1000;
     const MAX_P2P_FILE_BYTES = 2 * 1024 * 1024;
     const CALL_START_TS = Date.now();
     const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
@@ -481,6 +505,26 @@
       "xychat1@chat.com": "shy1",
       "xychat2@chat.com": "krfb2"
     };
+
+    const AUTO_DEL_KEY = "ab_auto_del_24h_v2";
+    let autoDelete24h = localStorage.getItem(AUTO_DEL_KEY) !== "false";
+
+    const autoDelToggleBtn = document.getElementById("autoDelToggleBtn");
+    function syncAutoDelButton() {
+      autoDelToggleBtn.textContent = autoDelete24h ? "24h Auto-Del: ON" : "24h Auto-Del: OFF";
+      autoDelToggleBtn.classList.toggle("off", !autoDelete24h);
+    }
+    syncAutoDelButton();
+
+    autoDelToggleBtn.addEventListener("click", () => {
+      autoDelete24h = !autoDelete24h;
+      localStorage.setItem(AUTO_DEL_KEY, String(autoDelete24h));
+      syncAutoDelButton();
+      if (currentUserEmail) {
+        if (autoDelete24h) purgeExpiredLocalAndServer(currentUserEmail);
+        else renderMessages(currentUserEmail, cachedDocs);
+      }
+    });
 
     function isAllowedUser(email) {
       return ALLOWED_USERS.includes((email || "").trim().toLowerCase());
@@ -624,14 +668,17 @@
     cancelReplyBtn.addEventListener("click", () => setReplyTarget(null));
 
     function isExpiredMsg(m, now = Date.now()) {
+      if (!autoDelete24h) return false;
       const created = m.createdAtMs || 0;
-      if (m.readAt) return (now - m.readAt) >= SEEN_TTL_MS;
-      return created > 0 && (now - created) >= UNSEEN_MAX_24H_MS;
+      return created > 0 && (now - created) >= MSG_TTL_24H_MS;
     }
-    function remainingSeenLabel(readAt, now = Date.now()) {
-      if (!readAt) return "";
-      const secs = Math.ceil(Math.max(0, SEEN_TTL_MS - (now - readAt)) / 1000);
-      return `${secs}s left`;
+    function remaining24hLabel(createdAtMs, now = Date.now()) {
+      if (!autoDelete24h) return "24h OFF";
+      if (!createdAtMs) return "";
+      const remMs = Math.max(0, MSG_TTL_24H_MS - (now - createdAtMs));
+      const hrs = Math.floor(remMs / 3600000);
+      const mins = Math.ceil((remMs % 3600000) / 60000);
+      return hrs > 0 ? `${hrs}h left` : `${Math.max(1, mins)}m left`;
     }
     function dayKeyIST(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); }
     function dayLabelIST(ms) {
@@ -669,17 +716,17 @@
       }
     }
 
-    function appendFooter(div, timeMs, isMine, isSeen, readAt) {
+    function appendFooter(div, timeMs, isMine, isSeen) {
       const footer = document.createElement("div");
       footer.className = "msg-footer";
-      if (isSeen) {
-        const ttl = document.createElement("span");
-        ttl.className = "msg-ttl"; ttl.textContent = remainingSeenLabel(readAt);
-        footer.appendChild(ttl);
-      }
+      const ttl = document.createElement("span");
+      ttl.className = "msg-ttl"; ttl.textContent = remaining24hLabel(timeMs);
+      footer.appendChild(ttl);
+
       const timeEl = document.createElement("span");
       timeEl.className = "msg-time"; timeEl.textContent = formatMsgTime(timeMs);
       footer.appendChild(timeEl);
+
       if (isMine) {
         const receipt = document.createElement("span");
         receipt.className = "msg-receipt " + (isSeen ? "seen" : "sent");
@@ -707,6 +754,7 @@
     }
 
     function purgeExpiredLocalAndServer(myEmail) {
+      if (!autoDelete24h) return;
       const now = Date.now();
       const freshLocal = readLocalCache(myEmail);
       cachedDocs = cachedDocs.filter((d) => !d.deleted && !isExpiredMsg(d, now));
@@ -717,7 +765,7 @@
           snap.forEach((d) => {
             const data = d.data();
             const ts = data.createdAtMs || (data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now());
-            if (data.deleted || isExpiredMsg({ createdAtMs: ts, readAt: data.readAt || null }, now)) deleteDoc(d.ref).catch(() => {});
+            if (data.deleted || isExpiredMsg({ createdAtMs: ts }, now)) deleteDoc(d.ref).catch(() => {});
           });
         })
         .catch(() => {});
@@ -874,7 +922,7 @@
           }
         }
 
-        appendFooter(div, ms, isMine, Boolean(m.readAt), m.readAt);
+        appendFooter(div, ms, isMine, Boolean(m.readAt));
         frag.appendChild(div);
       });
 
@@ -898,7 +946,7 @@
         const sizeLabel = f.fileSize ? ` (${formatBytes(f.fileSize)})` : "";
         link.textContent = `📎 ${f.fileName}${sizeLabel}`; link.style.color = "#e2e8f0";
         div.appendChild(link);
-        appendFooter(div, ms, false, false, null);
+        appendFooter(div, ms, false, false);
         frag.appendChild(div);
       });
 
@@ -1105,7 +1153,7 @@
         const localItems = readLocalCache(currentUserEmail);
         cachedDocs = localItems; renderMessages(currentUserEmail, localItems);
         subscribeMessages(currentUserEmail); listenCall(currentUserEmail); startPresence(currentUserEmail);
-        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 1000);
+        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 60000);
       } else { currentUserEmail = ""; detachListeners(); latestCallData = null; loadSavedCreds(); showScreen("login"); }
     });
 
@@ -1123,7 +1171,10 @@
             editedAt: m.editedAt || null, deleted: Boolean(m.deleted),
             replyTo: m.replyTo || null, reactions: m.reactions || {}
           };
-          if (item.deleted || isExpiredMsg(item, now)) { deleteDoc(d.ref).catch(() => {}); return; }
+          if (item.deleted || isExpiredMsg(item, now)) {
+            if (autoDelete24h) deleteDoc(d.ref).catch(() => {});
+            return;
+          }
           docs.push(item);
         });
         cachedDocs = docs; writeLocalCache(myEmail, docs); renderMessages(myEmail, docs);
