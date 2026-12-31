@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#3b82f6" />
-  <link rel="manifest" href="./manifest.json?v=3.9" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="manifest" href="./manifest.json?v=4.0" />
   <title>AB Connect Pro (Private 2-User)</title>
   <style>
     :root {
-      --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --accent-2: #2563eb;
+      --bg: #071411; --bg-glow: #0f3b2e; --surface: #0b221b; --surface-2: #113026;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #16a34a; --accent-2: #059669;
       --border: rgba(148, 163, 184, 0.16); --danger: #ef4444; --ok: #10b981;
       --mine-bg: #15803d; --mine-text: #ffffff;
       --peer-bg: #090d16; --peer-text: #ffffff;
-      --ring: rgba(59, 130, 246, 0.28);
+      --ring: rgba(16, 185, 129, 0.28);
       --gold-border: #d4af37; --gold-bright: #f5d77f; --gold-glow: rgba(212, 175, 55, 0.34);
     }
     body[data-theme="ocean"] { --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b; --accent: #3b82f6; --accent-2: #2563eb; --ring: rgba(59, 130, 246, 0.28); }
@@ -29,12 +29,27 @@
     }
     body {
       display: flex; justify-content: center;
-      background: radial-gradient(circle at 50% -10%, var(--bg-glow) 0%, var(--bg) 62%);
+      background: radial-gradient(circle at 50% -10%, var(--bg-glow) 0%, var(--bg) 65%);
+      overflow: hidden;
     }
+
+    /* Motion Theme Background */
+    .motion-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(212, 175, 55, 0.12), transparent 50%);
+      animation: bgShift 10s ease-in-out infinite alternate;
+    }
+    @keyframes bgShift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.08) translate3d(-12px, 10px, 0); }
+    }
+
     .phone-frame {
       width: 100%; max-width: 440px; min-height: 100dvh;
       display: flex; flex-direction: column; background: var(--bg);
-      position: relative; contain: layout style;
+      position: relative; z-index: 1; contain: layout style;
     }
     @media (min-width: 520px) {
       body { padding: 14px; align-items: center; }
@@ -46,19 +61,7 @@
       }
     }
 
-    /* Subtle Watermark */
-    .watermark-layer {
-      position: absolute; inset: 0; z-index: 1;
-      pointer-events: none; overflow: hidden;
-      display: grid; place-items: center;
-    }
-    .watermark-text {
-      font-size: 1.55rem; font-weight: 800; letter-spacing: 0.22em;
-      color: rgba(245, 215, 127, 0.065);
-      transform: rotate(-24deg);
-      white-space: nowrap; user-select: none;
-      text-align: center; line-height: 2.6;
-    }
+    /* Watermark Face (60% Grayscale) */
     .watermark-face {
       position: absolute; inset: 0; z-index: 1;
       pointer-events: none;
@@ -67,13 +70,51 @@
       opacity: 0.6;
     }
 
-    .screen { display: none; flex: 1; flex-direction: column; min-height: 0; position: relative; z-index: 2; }
+    /* Side Scrolling HAPPY NEW YEAR */
+    .side-scroll-track {
+      position: absolute; top: 0; bottom: 0; left: 2px; width: 22px;
+      z-index: 2; pointer-events: none; overflow: hidden;
+      display: flex; align-items: flex-start; justify-content: center;
+    }
+    .side-scroll-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.22em;
+      color: rgba(245, 215, 127, 0.34);
+      white-space: nowrap;
+      animation: sideScrollY 14s linear infinite;
+    }
+    @keyframes sideScrollY {
+      0% { transform: translateY(100dvh); }
+      100% { transform: translateY(-140%); }
+    }
+
+    /* Bottom Moving Text: ഷൈനി */
+    .bottom-marquee {
+      position: relative; z-index: 3; pointer-events: none;
+      overflow: hidden; white-space: nowrap;
+      padding: 4px 0;
+      background: rgba(6, 78, 59, 0.32);
+      border-top: 1px solid rgba(245, 215, 127, 0.22);
+    }
+    .bottom-marquee-text {
+      display: inline-block;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.16em;
+      color: rgba(254, 240, 138, 0.72);
+      animation: bottomMarquee 11s linear infinite;
+    }
+    @keyframes bottomMarquee {
+      0% { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; min-height: 0; position: relative; z-index: 3; }
     .screen.active { display: flex; animation: fadeIn 0.16s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     #loginScreen { justify-content: center; padding: 20px; overflow-y: auto; }
     .login-box {
-      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      background: linear-gradient(180deg, rgba(17, 48, 38, 0.92) 0%, rgba(11, 34, 27, 0.94) 100%);
       border: 1px solid var(--border); border-radius: 28px; padding: 24px 20px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
@@ -108,9 +149,6 @@
     }
     .check-row input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--ok); }
 
-    .details-box { margin-top: 12px; border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; background: rgba(0,0,0,0.2); }
-    .details-box summary { cursor: pointer; font-size: 0.8rem; color: var(--gold-bright); font-weight: 600; }
-
     .btn-primary {
       width: 100%; margin-top: 16px; padding: 13px; border: 0; border-radius: 999px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -122,7 +160,7 @@
 
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 12px 10px 28px; background: var(--surface); border-bottom: 1px solid var(--border);
     }
     .peer-info { min-width: 0; flex: 1; }
     .peer-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
@@ -142,23 +180,20 @@
     .status-oval.typing { background: #059669; }
     .presence-dot { width: 7px; height: 7px; border-radius: 50%; background: #dcfce7; display: inline-block; flex-shrink: 0; }
 
-    .top-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .top-btns { display: flex; gap: 5px; flex-shrink: 0; }
     .pill-btn {
       border: 1px solid var(--border); background: var(--surface-2); color: #fff;
-      border-radius: 999px; padding: 6px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 6px 11px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
     }
-    .pill-call { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
-    .pill-video { background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-color: transparent; }
-    .pill-end { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: transparent; }
 
     .theme-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 12px; background: rgba(0,0,0,0.22); border-bottom: 1px solid var(--border);
+      padding: 6px 12px 6px 28px; background: rgba(0,0,0,0.22); border-bottom: 1px solid var(--border);
       font-size: 0.72rem; color: var(--muted);
     }
     .auto-del-btn {
       border: 1px solid rgba(245, 215, 127, 0.45);
-      background: rgba(22, 163, 74, 0.25); color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.28); color: #bbf7d0;
       border-radius: 999px; padding: 3px 9px; font-size: 0.69rem; font-weight: 700;
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
@@ -174,70 +209,9 @@
     }
     .theme-pill.active { background: var(--accent); border-color: transparent; }
 
-    #incomingBox {
-      display: none; margin: 10px 12px 0; padding: 12px 14px; border-radius: 20px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .incoming-actions { display: flex; gap: 6px; }
-
-    #callDock {
-      display: none; margin: 10px 12px 0; padding: 12px 14px; border-radius: 22px;
-      background: linear-gradient(135deg, var(--surface-2), var(--surface));
-      border: 1.5px solid var(--gold-border);
-    }
-    .call-row { display: flex; align-items: center; justify-content: space-between; }
-    .call-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
-    .call-title { font-weight: 700; font-size: 0.88rem; }
-    .call-timer { font-variant-numeric: tabular-nums; font-size: 0.85rem; color: #a7f3d0; font-weight: 700; }
-    .call-stats { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
-
-    .video-stage {
-      display: none; position: relative; margin-top: 10px;
-      border-radius: 18px; overflow: hidden; background: #020617;
-      border: 1.5px solid var(--gold-border); aspect-ratio: 4 / 3;
-    }
-    .video-stage.active { display: block; }
-    .video-stage.pseudo-fullscreen,
-    .video-stage:fullscreen {
-      position: fixed; inset: 0; margin: 0; z-index: 9999;
-      border-radius: 0; aspect-ratio: auto; width: 100vw; height: 100dvh;
-    }
-    #remoteVideo { width: 100%; height: 100%; object-fit: cover; display: block; background: #020617; }
-    #localVideo {
-      position: absolute; right: 12px; bottom: 12px;
-      width: 104px; height: 138px; object-fit: cover;
-      border-radius: 14px; border: 1.5px solid var(--gold-bright);
-      background: #0f172a; transform: scaleX(-1); cursor: pointer;
-    }
-    #localVideo.no-mirror { transform: none; }
-    .fs-controls {
-      display: none; position: absolute; top: 14px; right: 14px; z-index: 10000; gap: 8px;
-    }
-    .video-stage.pseudo-fullscreen .fs-controls,
-    .video-stage:fullscreen .fs-controls { display: flex; }
-    .fs-btn-mini {
-      border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.82);
-      color: #fff; border-radius: 999px; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
-    }
-
-    .dial-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-    .dial-btn {
-      min-width: 56px; height: 46px; padding: 0 11px; border-radius: 999px; border: 0; color: #fff;
-      font-weight: 700; font-size: 0.73rem; cursor: pointer;
-    }
-    .dial-mute { background: #334155; }
-    .dial-mute.active { background: #d97706; }
-    .dial-cam { background: #1d4ed8; }
-    .dial-cam.off { background: #475569; }
-    .dial-flip { background: #0f766e; }
-    .dial-fs { background: #6d28d9; }
-    .dial-spk { background: #1e3a8a; }
-    .dial-end { background: linear-gradient(135deg, #ef4444, #dc2626); }
-
     .chat-body-wrap { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
     #messages {
-      flex: 1; overflow-y: auto; padding: 14px 12px;
+      flex: 1; overflow-y: auto; padding: 14px 12px 14px 28px;
       display: flex; flex-direction: column; gap: 10px;
       overscroll-behavior: contain; contain: strict;
     }
@@ -325,29 +299,26 @@
       border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 700; color: #fff;
       cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
-    #attachBtn { background: var(--surface-2); border: 1px solid var(--border); }
   </style>
 </head>
-<body data-theme="ocean">
+<body data-theme="emerald">
+  <div class="motion-bg" aria-hidden="true"></div>
+
   <div class="phone-frame">
     <div class="watermark-face" aria-hidden="true"></div>
-    <div class="watermark-layer" aria-hidden="true">
-      <div class="watermark-text">
-        HAPPY NEW YEAR 2027<br />
-        HAPPY NEW YEAR 2027<br />
-        HAPPY NEW YEAR 2027
-      </div>
+    <div class="side-scroll-track" aria-hidden="true">
+      <div class="side-scroll-text">HAPPY NEW YEAR • HAPPY NEW YEAR • HAPPY NEW YEAR</div>
     </div>
 
     <section id="loginScreen" class="screen active">
       <div class="login-box">
         <div class="app-icon">AB</div>
         <h1>AB Connect Pro</h1>
-        <div class="subtitle">Private 2-User Chat • 6m Auto-Clear Option</div>
+        <div class="subtitle">Private 2-User Chat • Seen Auto-Delete Only</div>
 
         <div class="theme-row">
-          <button class="theme-dot active" type="button" data-theme="ocean" title="Ocean Blue"></button>
-          <button class="theme-dot" type="button" data-theme="emerald" title="Emerald Mint"></button>
+          <button class="theme-dot" type="button" data-theme="ocean" title="Ocean Blue"></button>
+          <button class="theme-dot active" type="button" data-theme="emerald" title="Emerald Mint"></button>
           <button class="theme-dot" type="button" data-theme="sunset" title="Sunset Coral"></button>
           <button class="theme-dot" type="button" data-theme="violet" title="Royal Violet"></button>
         </div>
@@ -367,20 +338,10 @@
           <label for="partnerInput">Partner Display Name</label>
           <input id="partnerInput" type="text" value="krfb2" />
 
-          <details class="details-box">
-            <summary>Optional TURN Server (4G/5G NAT Relay)</summary>
-            <label for="turnUrlInput">TURN URL (e.g. turn:relay.example.com:3478)</label>
-            <input id="turnUrlInput" type="text" placeholder="turn:..." />
-            <label for="turnUserInput">TURN Username</label>
-            <input id="turnUserInput" type="text" placeholder="username" />
-            <label for="turnPassInput">TURN Credential</label>
-            <input id="turnPassInput" type="password" placeholder="password" />
-          </details>
-
           <button id="signInBtn" class="btn-primary" type="submit">Sign In</button>
           <div id="loginErr" role="alert"></div>
         </form>
-        <div class="footer-note">Project: xychat-515e0 • HAPPY NEW YEAR 2027</div>
+        <div class="footer-note">Project: xychat-515e0 • HAPPY NEW YEAR</div>
       </div>
     </section>
 
@@ -396,59 +357,18 @@
           </div>
         </div>
         <div class="top-btns">
-          <button id="voiceBtn" class="pill-btn pill-call" type="button">Call</button>
-          <button id="videoBtn" class="pill-btn pill-video" type="button">Video</button>
           <button id="clearChatBtn" class="pill-btn" type="button">Clear</button>
           <button id="signOutBtn" class="pill-btn" type="button">Exit</button>
         </div>
       </div>
 
       <div class="theme-bar">
-        <button id="autoDelToggleBtn" class="auto-del-btn" type="button">6m Auto-Del: ON</button>
+        <button id="autoDelToggleBtn" class="auto-del-btn" type="button">Seen Auto-Del: ON</button>
         <div class="theme-pills">
-          <button class="theme-pill active" type="button" data-theme="ocean">Ocean</button>
-          <button class="theme-pill" type="button" data-theme="emerald">Emerald</button>
+          <button class="theme-pill" type="button" data-theme="ocean">Ocean</button>
+          <button class="theme-pill active" type="button" data-theme="emerald">Emerald</button>
           <button class="theme-pill" type="button" data-theme="sunset">Sunset</button>
           <button class="theme-pill" type="button" data-theme="violet">Violet</button>
-        </div>
-      </div>
-
-      <div id="incomingBox">
-        <div>
-          <div id="incomingTitle" style="font-weight:700;font-size:0.88rem;">Incoming Call</div>
-          <div id="incomingText" style="font-size:0.76rem;opacity:0.92;">Connecting...</div>
-        </div>
-        <div class="incoming-actions">
-          <button id="acceptCallBtn" class="pill-btn pill-call" type="button">Accept</button>
-          <button id="declineCallBtn" class="pill-btn pill-end" type="button">Decline</button>
-        </div>
-      </div>
-
-      <div id="callDock">
-        <div class="call-row">
-          <div style="display:flex;align-items:center;gap:9px;">
-            <span class="call-dot"></span>
-            <span class="call-title" id="callStateText">Calling...</span>
-          </div>
-          <span class="call-timer" id="callTimer">00:00</span>
-        </div>
-        <div id="videoStage" class="video-stage">
-          <div class="fs-controls">
-            <button id="fsMuteBtn" class="fs-btn-mini" type="button">Mute</button>
-            <button id="fsFlipBtn" class="fs-btn-mini" type="button">Flip</button>
-            <button id="fsExitBtn" class="fs-btn-mini" type="button">Exit Full</button>
-          </div>
-          <video id="remoteVideo" autoplay playsinline></video>
-          <video id="localVideo" autoplay playsinline muted title="Tap to swap"></video>
-        </div>
-        <div class="call-stats" id="callStats">ICE: waiting</div>
-        <div class="dial-controls">
-          <button id="muteBtn" class="dial-btn dial-mute" type="button">Mute</button>
-          <button id="camBtn" class="dial-btn dial-cam" type="button">Cam OFF</button>
-          <button id="flipBtn" class="dial-btn dial-flip" type="button">Flip</button>
-          <button id="fsBtn" class="dial-btn dial-fs" type="button">Fullscreen</button>
-          <button id="spkBtn" class="dial-btn dial-spk" type="button">Speaker</button>
-          <button id="hangupBtn" class="dial-btn dial-end" type="button">End</button>
         </div>
       </div>
 
@@ -463,12 +383,14 @@
       </div>
 
       <form id="msgForm" class="composer">
-        <input id="fileInput" type="file" style="display:none;" />
-        <button id="attachBtn" type="button">+</button>
         <input id="msgInput" type="text" placeholder="Message..." autocomplete="off" />
         <button type="submit">Send</button>
       </form>
     </section>
+
+    <div class="bottom-marquee" aria-hidden="true">
+      <span class="bottom-marquee-text">ഷൈനി • ഷൈനി • ഷൈനി • ഷൈനി</span>
+    </div>
   </div>
 
   <script type="module">
@@ -507,31 +429,29 @@
     ];
 
     const ROOM_ID = "ab-private-room-v2";
-    const MSG_TTL_6M_MS = 6 * 60 * 1000;
-    const MAX_P2P_FILE_BYTES = 2 * 1024 * 1024;
-    const CALL_START_TS = Date.now();
+    const SEEN_TTL_6M_MS = 6 * 60 * 1000;
     const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
     const DISPLAY_NAMES = {
       "xychat1@chat.com": "shy1",
       "xychat2@chat.com": "krfb2"
     };
 
-    const AUTO_DEL_KEY = "ab_auto_del_6m_v2";
-    let autoDelete6m = localStorage.getItem(AUTO_DEL_KEY) !== "false";
+    const AUTO_DEL_KEY = "ab_seen_auto_del_6m_v2";
+    let autoDeleteSeenOnly = localStorage.getItem(AUTO_DEL_KEY) !== "false";
 
     const autoDelToggleBtn = document.getElementById("autoDelToggleBtn");
     function syncAutoDelButton() {
-      autoDelToggleBtn.textContent = autoDelete6m ? "6m Auto-Del: ON" : "6m Auto-Del: OFF";
-      autoDelToggleBtn.classList.toggle("off", !autoDelete6m);
+      autoDelToggleBtn.textContent = autoDeleteSeenOnly ? "Seen Auto-Del: ON" : "Seen Auto-Del: OFF";
+      autoDelToggleBtn.classList.toggle("off", !autoDeleteSeenOnly);
     }
     syncAutoDelButton();
 
     autoDelToggleBtn.addEventListener("click", () => {
-      autoDelete6m = !autoDelete6m;
-      localStorage.setItem(AUTO_DEL_KEY, String(autoDelete6m));
+      autoDeleteSeenOnly = !autoDeleteSeenOnly;
+      localStorage.setItem(AUTO_DEL_KEY, String(autoDeleteSeenOnly));
       syncAutoDelButton();
       if (currentUserEmail) {
-        if (autoDelete6m) purgeExpiredLocalAndServer(currentUserEmail);
+        if (autoDeleteSeenOnly) purgeSeenExpired(currentUserEmail);
         else renderMessages(currentUserEmail, cachedDocs);
       }
     });
@@ -539,17 +459,10 @@
     function isAllowedUser(email) {
       return ALLOWED_USERS.includes((email || "").trim().toLowerCase());
     }
-
     function labelForSender(email) { return DISPLAY_NAMES[email] || email || ""; }
-    function formatBytes(bytes) {
-      if (!bytes) return "";
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
 
     function applyTheme(theme) {
-      const next = VALID_THEMES.includes(theme) ? theme : "ocean";
+      const next = VALID_THEMES.includes(theme) ? theme : "emerald";
       document.body.setAttribute("data-theme", next);
       localStorage.setItem("ab_theme_v2", next);
       document.querySelectorAll(".theme-dot, .theme-pill").forEach((el) => {
@@ -559,7 +472,7 @@
     document.querySelectorAll(".theme-dot, .theme-pill").forEach((btn) => {
       btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-theme")));
     });
-    applyTheme(localStorage.getItem("ab_theme_v2") || "ocean");
+    applyTheme(localStorage.getItem("ab_theme_v2") || "emerald");
 
     const loginScreen = document.getElementById("loginScreen");
     const chatScreen = document.getElementById("chatScreen");
@@ -570,9 +483,6 @@
     const passwordInput = document.getElementById("passwordInput");
     const keepSavedChk = document.getElementById("keepSavedChk");
     const partnerInput = document.getElementById("partnerInput");
-    const turnUrlInput = document.getElementById("turnUrlInput");
-    const turnUserInput = document.getElementById("turnUserInput");
-    const turnPassInput = document.getElementById("turnPassInput");
 
     const SAVED_CREDS_KEY = "ab_saved_creds_v2";
     function loadSavedCreds() {
@@ -594,14 +504,9 @@
     }
     loadSavedCreds();
 
-    turnUrlInput.value = localStorage.getItem("ab_turn_url_v2") || "";
-    turnUserInput.value = localStorage.getItem("ab_turn_user_v2") || "";
-    turnPassInput.value = localStorage.getItem("ab_turn_pass_v2") || "";
-
     const peerTitle = document.getElementById("peerTitle");
     const statusOval = document.getElementById("statusOval");
     const userSub = document.getElementById("userSub");
-    const presenceDot = document.getElementById("presenceDot");
     const messagesEl = document.getElementById("messages");
     const jumpBottomBtn = document.getElementById("jumpBottomBtn");
     const unreadCountEl = document.getElementById("unreadCount");
@@ -610,45 +515,15 @@
     const cancelReplyBtn = document.getElementById("cancelReplyBtn");
     const msgForm = document.getElementById("msgForm");
     const msgInput = document.getElementById("msgInput");
-    const fileInput = document.getElementById("fileInput");
-    const attachBtn = document.getElementById("attachBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
     const signOutBtn = document.getElementById("signOutBtn");
-    const voiceBtn = document.getElementById("voiceBtn");
-    const videoBtn = document.getElementById("videoBtn");
-    const muteBtn = document.getElementById("muteBtn");
-    const camBtn = document.getElementById("camBtn");
-    const flipBtn = document.getElementById("flipBtn");
-    const fsBtn = document.getElementById("fsBtn");
-    const fsMuteBtn = document.getElementById("fsMuteBtn");
-    const fsFlipBtn = document.getElementById("fsFlipBtn");
-    const fsExitBtn = document.getElementById("fsExitBtn");
-    const spkBtn = document.getElementById("spkBtn");
-    const hangupBtn = document.getElementById("hangupBtn");
-    const callDock = document.getElementById("callDock");
-    const callStateText = document.getElementById("callStateText");
-    const callTimer = document.getElementById("callTimer");
-    const callStats = document.getElementById("callStats");
-    const videoStage = document.getElementById("videoStage");
-    const localVideo = document.getElementById("localVideo");
-    const remoteVideo = document.getElementById("remoteVideo");
-    const incomingBox = document.getElementById("incomingBox");
-    const incomingTitle = document.getElementById("incomingTitle");
-    const incomingText = document.getElementById("incomingText");
-    const acceptCallBtn = document.getElementById("acceptCallBtn");
-    const declineCallBtn = document.getElementById("declineCallBtn");
 
-    let unsubMsgs = null, unsubCall = null, unsubRemoteIce = null, unsubPresence = null;
-    let presenceTimer = null, presencePollTimer = null, purgeTimer = null, statsTimer = null, disconnectTimer = null, timerInterval = null, ringInterval = null, typingTimer = null;
-    let pc = null, dataChannel = null, localStream = null, remoteStream = null, ringCtx = null;
-    let latestCallData = null, remoteIceQueue = [];
-    let isMuted = false, camOff = false, speakerBoost = false, callBusy = false, videoSwapped = false;
-    let activeCallId = null, activeCallMode = "audio", callSeconds = 0, facingMode = "user";
+    let unsubMsgs = null, unsubPresence = null;
+    let presenceTimer = null, presencePollTimer = null, purgeTimer = null, typingTimer = null;
     let peerOnlineState = false, peerTypingState = false, peerLastSeenMs = 0, currentUserEmail = "";
     let replyTarget = null, unreadBelow = 0, lastRenderedCount = 0;
     const markedSeenIds = new Set();
     let cachedDocs = [];
-    let p2pFiles = [];
 
     function isNearBottom() {
       return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 90;
@@ -677,19 +552,21 @@
     }
     cancelReplyBtn.addEventListener("click", () => setReplyTarget(null));
 
-    function isExpiredMsg(m, now = Date.now()) {
-      if (!autoDelete6m) return false;
-      const created = m.createdAtMs || 0;
-      return created > 0 && (now - created) >= MSG_TTL_6M_MS;
+    /* ONLY seen messages expire after 6 minutes */
+    function isSeenExpired(m, now = Date.now()) {
+      if (!autoDeleteSeenOnly) return false;
+      if (!m.readAt) return false;
+      return (now - m.readAt) >= SEEN_TTL_6M_MS;
     }
-    function remaining6mLabel(createdAtMs, now = Date.now()) {
-      if (!autoDelete6m) return "6m OFF";
-      if (!createdAtMs) return "";
-      const remMs = Math.max(0, MSG_TTL_6M_MS - (now - createdAtMs));
+    function remainingSeen6mLabel(readAt, now = Date.now()) {
+      if (!readAt) return "Unread (no auto-del)";
+      if (!autoDeleteSeenOnly) return "Seen (auto-del OFF)";
+      const remMs = Math.max(0, SEEN_TTL_6M_MS - (now - readAt));
       const mins = Math.floor(remMs / 60000);
       const secs = Math.floor((remMs % 60000) / 1000);
       return `${mins}:${String(secs).padStart(2, "0")} left`;
     }
+
     function dayKeyIST(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); }
     function dayLabelIST(ms) {
       const key = dayKeyIST(ms);
@@ -726,11 +603,11 @@
       }
     }
 
-    function appendFooter(div, timeMs, isMine, isSeen) {
+    function appendFooter(div, timeMs, isMine, isSeen, readAt) {
       const footer = document.createElement("div");
       footer.className = "msg-footer";
       const ttl = document.createElement("span");
-      ttl.className = "msg-ttl"; ttl.textContent = remaining6mLabel(timeMs);
+      ttl.className = "msg-ttl"; ttl.textContent = remainingSeen6mLabel(readAt);
       footer.appendChild(ttl);
 
       const timeEl = document.createElement("span");
@@ -751,7 +628,7 @@
       try {
         const raw = JSON.parse(localStorage.getItem(localStoreKey(email)) || "[]");
         const now = Date.now();
-        const fresh = Array.isArray(raw) ? raw.filter((m) => !m.deleted && !isExpiredMsg(m, now)) : [];
+        const fresh = Array.isArray(raw) ? raw.filter((m) => !m.deleted && !isSeenExpired(m, now)) : [];
         localStorage.setItem(localStoreKey(email), JSON.stringify(fresh));
         return fresh;
       } catch (_) { return []; }
@@ -759,23 +636,21 @@
     function writeLocalCache(email, items) {
       try {
         const now = Date.now();
-        localStorage.setItem(localStoreKey(email), JSON.stringify(items.filter((m) => !m.deleted && !isExpiredMsg(m, now)).slice(-120)));
+        localStorage.setItem(localStoreKey(email), JSON.stringify(items.filter((m) => !m.deleted && !isSeenExpired(m, now)).slice(-120)));
       } catch (_) {}
     }
 
-    function purgeExpiredLocalAndServer(myEmail) {
-      if (!autoDelete6m) return;
+    function purgeSeenExpired(myEmail) {
+      if (!autoDeleteSeenOnly) return;
       const now = Date.now();
       const freshLocal = readLocalCache(myEmail);
-      cachedDocs = cachedDocs.filter((d) => !d.deleted && !isExpiredMsg(d, now));
-      p2pFiles = p2pFiles.filter((f) => !isExpiredMsg(f, now));
+      cachedDocs = cachedDocs.filter((d) => !d.deleted && !isSeenExpired(d, now));
       renderMessages(myEmail, freshLocal);
       getDocs(query(collection(db, "rooms", ROOM_ID, "messages"), limit(100)))
         .then((snap) => {
           snap.forEach((d) => {
             const data = d.data();
-            const ts = data.createdAtMs || (data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now());
-            if (data.deleted || isExpiredMsg({ createdAtMs: ts }, now)) deleteDoc(d.ref).catch(() => {});
+            if (data.deleted || isSeenExpired({ readAt: data.readAt || null }, now)) deleteDoc(d.ref).catch(() => {});
           });
         })
         .catch(() => {});
@@ -830,7 +705,7 @@
     function renderMessages(myEmail, fallbackLocal = []) {
       const wasNearBottom = isNearBottom() || lastRenderedCount === 0;
       const now = Date.now();
-      const list = (cachedDocs.length > 0 ? cachedDocs : fallbackLocal).filter((m) => !m.deleted && !isExpiredMsg(m, now));
+      const list = (cachedDocs.length > 0 ? cachedDocs : fallbackLocal).filter((m) => !m.deleted && !isSeenExpired(m, now));
       const frag = document.createDocumentFragment();
       let lastDay = "";
 
@@ -932,31 +807,7 @@
           }
         }
 
-        appendFooter(div, ms, isMine, Boolean(m.readAt));
-        frag.appendChild(div);
-      });
-
-      p2pFiles.filter((f) => !isExpiredMsg(f, now)).forEach((f) => {
-        const ms = f.createdAtMs || now;
-        const dk = dayKeyIST(ms);
-        if (dk !== lastDay) {
-          lastDay = dk;
-          const divider = document.createElement("div");
-          divider.className = "date-divider"; divider.textContent = dayLabelIST(ms);
-          frag.appendChild(divider);
-        }
-        const isMine = f.sender === myEmail;
-        const div = document.createElement("div");
-        div.className = "msg" + (isMine ? " mine" : "");
-        const meta = document.createElement("div");
-        meta.className = "msg-meta"; meta.textContent = `${labelForSender(f.sender)} • P2P File`;
-        div.appendChild(meta);
-        const link = document.createElement("a");
-        link.href = f.fileData; link.download = f.fileName;
-        const sizeLabel = f.fileSize ? ` (${formatBytes(f.fileSize)})` : "";
-        link.textContent = `📎 ${f.fileName}${sizeLabel}`; link.style.color = "#ffffff";
-        div.appendChild(link);
-        appendFooter(div, ms, false, false);
+        appendFooter(div, ms, isMine, Boolean(m.readAt), m.readAt);
         frag.appendChild(div);
       });
 
@@ -973,48 +824,14 @@
       updateUnreadUi();
     }
 
-    function playRingTone() {
-      try {
-        if (!ringCtx) ringCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ringCtx.state === "suspended") ringCtx.resume().catch(() => {});
-        const osc = ringCtx.createOscillator(); const gain = ringCtx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(740, ringCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, ringCtx.currentTime);
-        osc.connect(gain); gain.connect(ringCtx.destination);
-        osc.start(); osc.stop(ringCtx.currentTime + 0.35);
-      } catch (_) {}
-    }
-    function startRingAlert() {
-      stopRingAlert();
-      if (navigator.vibrate) navigator.vibrate([300, 200, 300]);
-      playRingTone();
-      ringInterval = setInterval(() => { if (navigator.vibrate) navigator.vibrate([300, 200, 300]); playRingTone(); }, 1800);
-    }
-    function stopRingAlert() { if (ringInterval) { clearInterval(ringInterval); ringInterval = null; } if (navigator.vibrate) navigator.vibrate(0); }
-
-    function buildRtcConfig() {
-      const servers = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
-      const turnUrl = (localStorage.getItem("ab_turn_url_v2") || "").trim();
-      if (turnUrl) {
-        const entry = { urls: turnUrl };
-        const u = (localStorage.getItem("ab_turn_user_v2") || "").trim();
-        const p = (localStorage.getItem("ab_turn_pass_v2") || "").trim();
-        if (u) entry.username = u;
-        if (p) entry.credential = p;
-        servers.push(entry);
-      }
-      return { iceServers: servers, iceCandidatePoolSize: 6, bundlePolicy: "max-bundle" };
-    }
-
     function showScreen(which) {
       loginScreen.classList.toggle("active", which === "login");
       chatScreen.classList.toggle("active", which === "chat");
     }
 
     function detachListeners() {
-      stopRingAlert();
-      [unsubMsgs, unsubCall, unsubRemoteIce, unsubPresence].forEach((fn) => { if (fn) fn(); });
-      unsubMsgs = unsubCall = unsubRemoteIce = unsubPresence = null;
+      [unsubMsgs, unsubPresence].forEach((fn) => { if (fn) fn(); });
+      unsubMsgs = unsubPresence = null;
       if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
       if (presencePollTimer) { clearInterval(presencePollTimer); presencePollTimer = null; }
       if (purgeTimer) { clearInterval(purgeTimer); purgeTimer = null; }
@@ -1059,65 +876,6 @@
       typingTimer = setTimeout(() => { setDoc(myRef, { typingUntil: 0 }, { merge: true }).catch(() => {}); }, 2600);
     });
 
-    function startCallTimer() {
-      stopCallTimer(); callSeconds = 0; callTimer.textContent = "00:00";
-      timerInterval = setInterval(() => {
-        callSeconds += 1;
-        callTimer.textContent = `${String(Math.floor(callSeconds / 60)).padStart(2, "0")}:${String(callSeconds % 60).padStart(2, "0")}`;
-      }, 1000);
-      startStatsLoop();
-    }
-    function stopCallTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } if (statsTimer) { clearInterval(statsTimer); statsTimer = null; } callTimer.textContent = "00:00"; callStats.textContent = "ICE: waiting"; }
-    function startStatsLoop() {
-      if (statsTimer) clearInterval(statsTimer);
-      statsTimer = setInterval(async () => {
-        if (!pc) return;
-        try {
-          const stats = await pc.getStats(); let rttMs = null, lost = 0;
-          stats.forEach((rep) => {
-            if (rep.type === "candidate-pair" && rep.nominated && typeof rep.currentRoundTripTime === "number") rttMs = Math.round(rep.currentRoundTripTime * 1000);
-            if (rep.type === "remote-inbound-rtp" && typeof rep.packetsLost === "number") lost = rep.packetsLost;
-          });
-          callStats.textContent = `ICE: ${pc.iceConnectionState}${rttMs !== null ? ` • RTT ${rttMs}ms` : ""} • Loss ${lost}`;
-        } catch (_) {}
-      }, 2500);
-    }
-
-    function applyVideoLayout() {
-      if (!videoSwapped) { remoteVideo.srcObject = remoteStream; localVideo.srcObject = localStream && localStream.getVideoTracks().length ? localStream : null; }
-      else { remoteVideo.srcObject = localStream && localStream.getVideoTracks().length ? localStream : null; localVideo.srcObject = remoteStream; }
-      localVideo.classList.toggle("no-mirror", facingMode !== "user");
-    }
-    localVideo.addEventListener("click", () => { videoSwapped = !videoSwapped; applyVideoLayout(); });
-
-    function showCallDock(stateText, mode) {
-      stopRingAlert(); activeCallMode = mode || "audio";
-      callStateText.textContent = (activeCallMode === "video" ? "Video: " : "Voice: ") + stateText;
-      videoStage.classList.toggle("active", activeCallMode === "video");
-      const hasVideo = Boolean(localStream && localStream.getVideoTracks().length > 0);
-      camBtn.style.display = activeCallMode === "video" && hasVideo ? "inline-block" : "none";
-      flipBtn.style.display = activeCallMode === "video" && hasVideo ? "inline-block" : "none";
-      fsBtn.style.display = activeCallMode === "video" ? "inline-block" : "none";
-      callDock.style.display = "block"; voiceBtn.style.display = "none"; videoBtn.style.display = "none";
-    }
-    function exitFullscreenSafe() { videoStage.classList.remove("pseudo-fullscreen"); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
-    fsBtn.addEventListener("click", async () => {
-      if (videoStage.classList.contains("pseudo-fullscreen") || document.fullscreenElement) { exitFullscreenSafe(); return; }
-      try { if (videoStage.requestFullscreen) await videoStage.requestFullscreen(); else videoStage.classList.add("pseudo-fullscreen"); }
-      catch (_) { videoStage.classList.add("pseudo-fullscreen"); }
-      remoteVideo.play().catch(() => {});
-    });
-    fsExitBtn.addEventListener("click", exitFullscreenSafe);
-
-    function hideCallDock() {
-      exitFullscreenSafe(); videoSwapped = false; callDock.style.display = "none"; videoStage.classList.remove("active");
-      voiceBtn.style.display = "inline-block"; videoBtn.style.display = "inline-block";
-      isMuted = false; camOff = false; speakerBoost = false; facingMode = "user";
-      muteBtn.textContent = "Mute"; muteBtn.classList.remove("active"); fsMuteBtn.textContent = "Mute";
-      camBtn.textContent = "Cam OFF"; camBtn.classList.remove("off"); localVideo.classList.remove("no-mirror");
-      spkBtn.textContent = "Speaker"; stopCallTimer();
-    }
-
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = emailInput.value.trim().toLowerCase();
@@ -1126,9 +884,6 @@
       if (!email || !password) { loginErr.textContent = "Email-ഉം Password-ഉം നൽകുക."; return; }
       if (!isAllowedUser(email)) { loginErr.textContent = "ഈ ആപ്പ് രണ്ടുപേർക്ക് മാത്രം ഉള്ളതാണ്. അനുവദിച്ച Email ഉപയോഗിക്കുക."; return; }
       localStorage.setItem("ab_partner_name_v2", partner);
-      localStorage.setItem("ab_turn_url_v2", turnUrlInput.value.trim());
-      localStorage.setItem("ab_turn_user_v2", turnUserInput.value.trim());
-      localStorage.setItem("ab_turn_pass_v2", turnPassInput.value);
       signInBtn.disabled = true; signInBtn.textContent = "Signing in..."; loginErr.textContent = "";
       try {
         await setPersistence(auth, browserLocalPersistence);
@@ -1143,7 +898,7 @@
         const myKey = auth.currentUser.email.replace(/[^a-zA-Z0-9]/g, "_");
         await setDoc(doc(db, "rooms", ROOM_ID, "presence", myKey), { typingUntil: 0, online: false, lastSeen: Date.now() }, { merge: true }).catch(() => {});
       }
-      await cleanupCall(false); detachListeners(); await signOut(auth); loadSavedCreds();
+      detachListeners(); await signOut(auth); loadSavedCreds();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -1162,9 +917,9 @@
         updateStatusLine();
         const localItems = readLocalCache(currentUserEmail);
         cachedDocs = localItems; renderMessages(currentUserEmail, localItems);
-        subscribeMessages(currentUserEmail); listenCall(currentUserEmail); startPresence(currentUserEmail);
-        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 1000);
-      } else { currentUserEmail = ""; detachListeners(); latestCallData = null; loadSavedCreds(); showScreen("login"); }
+        subscribeMessages(currentUserEmail); startPresence(currentUserEmail);
+        purgeTimer = setInterval(() => purgeSeenExpired(currentUserEmail), 1000);
+      } else { currentUserEmail = ""; detachListeners(); loadSavedCreds(); showScreen("login"); }
     });
 
     function subscribeMessages(myEmail) {
@@ -1181,8 +936,8 @@
             editedAt: m.editedAt || null, deleted: Boolean(m.deleted),
             replyTo: m.replyTo || null, reactions: m.reactions || {}
           };
-          if (item.deleted || isExpiredMsg(item, now)) {
-            if (autoDelete6m) deleteDoc(d.ref).catch(() => {});
+          if (item.deleted || isSeenExpired(item, now)) {
+            if (autoDeleteSeenOnly) deleteDoc(d.ref).catch(() => {});
             return;
           }
           docs.push(item);
@@ -1200,7 +955,7 @@
 
     clearChatBtn.addEventListener("click", async () => {
       const myEmail = auth.currentUser?.email || "";
-      cachedDocs = []; p2pFiles = []; writeLocalCache(myEmail, []); renderMessages(myEmail, []);
+      cachedDocs = []; writeLocalCache(myEmail, []); renderMessages(myEmail, []);
       try { const snap = await getDocs(collection(db, "rooms", ROOM_ID, "messages")); await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {}))); } catch (_) {}
     });
 
@@ -1223,181 +978,6 @@
         });
       } catch (err) { userSub.textContent = "Send failed"; }
     });
-
-    function bindDataChannel(dc) {
-      dataChannel = dc;
-      dc.onmessage = (ev) => {
-        try {
-          const payload = JSON.parse(ev.data);
-          if (payload.type === "file" && payload.fileData && payload.fileName) {
-            p2pFiles.push({ ...payload, createdAtMs: payload.createdAtMs || Date.now() });
-            renderMessages(auth.currentUser?.email || "", cachedDocs);
-          }
-        } catch (_) {}
-      };
-    }
-
-    attachBtn.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", () => {
-      const user = auth.currentUser; const file = fileInput.files?.[0];
-      if (!user || !file) return;
-      if (file.size > MAX_P2P_FILE_BYTES) { alert("P2P ഫയൽ 2MB-ൽ താഴെ ആയിരിക്കണം."); fileInput.value = ""; return; }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const payload = { type: "file", sender: user.email, fileName: file.name, fileSize: file.size, fileData: reader.result, createdAtMs: Date.now() };
-        p2pFiles.push(payload); renderMessages(user.email, cachedDocs);
-        if (dataChannel && dataChannel.readyState === "open") dataChannel.send(JSON.stringify(payload));
-        else userSub.textContent = "P2P ready in call";
-        fileInput.value = "";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    const callDocRef = doc(db, "rooms", ROOM_ID, "call", "room");
-    const callerIceCol = collection(db, "rooms", ROOM_ID, "call", "room", "callerCandidates");
-    const calleeIceCol = collection(db, "rooms", ROOM_ID, "call", "room", "calleeCandidates");
-
-    function clearDisconnectTimer() { if (disconnectTimer) { clearTimeout(disconnectTimer); disconnectTimer = null; } }
-    async function clearSubcollection(colRef) { const snap = await getDocs(colRef); await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {}))); }
-    function applyOpusBitrate(sdp, bitrateKbps = 32) {
-      if (!sdp) return sdp;
-      const bps = bitrateKbps * 1000;
-      return sdp.replace(/(a=fmtp:(\d+)\s+[^\r\n]*)/g, (line) => !line.includes("minptime") ? line : (line.includes("maxaveragebitrate") ? line.replace(/maxaveragebitrate=\d+/, `maxaveragebitrate=${bps}`) : `${line};maxaveragebitrate=${bps};usedtx=1`));
-    }
-    async function acquireMedia(mode) {
-      const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 };
-      if (mode === "video") {
-        try { return { stream: await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } } }), resolvedMode: "video" }; }
-        catch (_) { return { stream: await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false }), resolvedMode: "audio" }; }
-      }
-      return { stream: await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false }), resolvedMode: "audio" };
-    }
-    async function createPeer(isCaller, mode) {
-      if (pc) { pc.close(); pc = null; }
-      let resolvedMode = mode;
-      if (!localStream) { const acquired = await acquireMedia(mode); localStream = acquired.stream; resolvedMode = acquired.resolvedMode; }
-      remoteStream = new MediaStream(); remoteVideo.muted = false; applyVideoLayout();
-      pc = new RTCPeerConnection(buildRtcConfig()); remoteIceQueue = [];
-      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
-      if (isCaller) bindDataChannel(pc.createDataChannel("ab-p2p", { ordered: true }));
-      else pc.ondatachannel = (ev) => bindDataChannel(ev.channel);
-      pc.ontrack = (ev) => {
-        if (ev.streams && ev.streams[0]) remoteStream = ev.streams[0];
-        else if (ev.track && !remoteStream.getTracks().some((t) => t.id === ev.track.id)) remoteStream.addTrack(ev.track);
-        applyVideoLayout(); remoteVideo.play().catch(() => {});
-      };
-      const targetIceCol = isCaller ? callerIceCol : calleeIceCol;
-      pc.onicecandidate = (ev) => { if (ev.candidate && pc && pc.signalingState !== "closed") addDoc(targetIceCol, ev.candidate.toJSON()).catch(() => {}); };
-      pc.oniceconnectionstatechange = async () => {
-        if (!pc) return;
-        const st = pc.iceConnectionState; callStats.textContent = `ICE: ${st}`;
-        if (st === "connected" || st === "completed") { clearDisconnectTimer(); callStateText.textContent = (activeCallMode === "video" ? "Video: " : "Voice: ") + "Connected"; remoteVideo.play().catch(() => {}); if (!timerInterval) startCallTimer(); }
-        else if (st === "disconnected") {
-          callStateText.textContent = "Reconnecting..."; clearDisconnectTimer();
-          disconnectTimer = setTimeout(async () => {
-            if (!pc || pc.iceConnectionState === "connected") return;
-            try { if (isCaller && pc.restartIce && pc.signalingState === "stable") { const offer = await pc.createOffer({ iceRestart: true }); offer.sdp = applyOpusBitrate(offer.sdp, 32); await pc.setLocalDescription(offer); await setDoc(callDocRef, { ...latestCallData, offer: { type: offer.type, sdp: offer.sdp }, updatedAt: Date.now() }, { merge: true }); } } catch (_) {}
-          }, 4000);
-        } else if (st === "failed") { clearDisconnectTimer(); await cleanupCall(true); }
-      };
-      return resolvedMode;
-    }
-    function watchRemoteIce(isCaller) {
-      if (unsubRemoteIce) { unsubRemoteIce(); unsubRemoteIce = null; }
-      const remoteCol = isCaller ? calleeIceCol : callerIceCol; const seen = new Set();
-      unsubRemoteIce = onSnapshot(remoteCol, async (snap) => {
-        for (const change of snap.docChanges()) {
-          if (change.type !== "added" || seen.has(change.doc.id)) continue;
-          seen.add(change.doc.id);
-          const cand = new RTCIceCandidate(change.doc.data());
-          if (pc && pc.remoteDescription && pc.signalingState !== "closed") await pc.addIceCandidate(cand).catch(() => {});
-          else remoteIceQueue.push(cand);
-        }
-      });
-    }
-    async function flushRemoteIce() { if (!pc || !pc.remoteDescription) return; while (remoteIceQueue.length > 0) await pc.addIceCandidate(remoteIceQueue.shift()).catch(() => {}); }
-    async function startOutgoingCall(mode) {
-      if (callBusy || !auth.currentUser) return;
-      if (latestCallData && latestCallData.status === "ringing" && latestCallData.caller !== auth.currentUser.email) { userSub.textContent = "Incoming call"; return; }
-      callBusy = true;
-      try {
-        await cleanupCall(false); await clearSubcollection(callerIceCol); await clearSubcollection(calleeIceCol);
-        const resolvedMode = await createPeer(true, mode); activeCallMode = resolvedMode; watchRemoteIce(true);
-        const callId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; activeCallId = callId;
-        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: resolvedMode === "video" });
-        offer.sdp = applyOpusBitrate(offer.sdp, 32); await pc.setLocalDescription(offer);
-        await setDoc(callDocRef, { callId, mode: resolvedMode, caller: auth.currentUser.email, offer: { type: offer.type, sdp: offer.sdp }, answer: null, status: "ringing", updatedAt: Date.now() });
-        showCallDock(mode === "video" && resolvedMode === "audio" ? "Audio fallback..." : "Calling...", resolvedMode);
-      } catch (err) { await cleanupCall(false); userSub.textContent = "Call error"; }
-      finally { callBusy = false; }
-    }
-    voiceBtn.addEventListener("click", () => startOutgoingCall("audio"));
-    videoBtn.addEventListener("click", () => startOutgoingCall("video"));
-    acceptCallBtn.addEventListener("click", async () => {
-      if (callBusy || !latestCallData?.offer || !auth.currentUser) return;
-      callBusy = true;
-      try {
-        const requestedMode = latestCallData.mode === "video" ? "video" : "audio"; incomingBox.style.display = "none"; activeCallId = latestCallData.callId || null;
-        const resolvedMode = await createPeer(false, requestedMode); activeCallMode = resolvedMode; watchRemoteIce(false);
-        await pc.setRemoteDescription(new RTCSessionDescription(latestCallData.offer)); await flushRemoteIce();
-        const answer = await pc.createAnswer(); answer.sdp = applyOpusBitrate(answer.sdp, 32); await pc.setLocalDescription(answer);
-        await setDoc(callDocRef, { ...latestCallData, answer: { type: answer.type, sdp: answer.sdp }, status: "connected", updatedAt: Date.now() });
-        showCallDock("Connected", resolvedMode); remoteVideo.play().catch(() => {}); startCallTimer();
-      } catch (err) { await cleanupCall(false); userSub.textContent = "Accept error"; }
-      finally { callBusy = false; }
-    });
-    declineCallBtn.addEventListener("click", async () => { incomingBox.style.display = "none"; await cleanupCall(true); });
-    function toggleMute() { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; }); muteBtn.textContent = isMuted ? "Muted" : "Mute"; muteBtn.classList.toggle("active", isMuted); fsMuteBtn.textContent = isMuted ? "Muted" : "Mute"; }
-    muteBtn.addEventListener("click", toggleMute); fsMuteBtn.addEventListener("click", toggleMute);
-    camBtn.addEventListener("click", () => { if (!localStream) return; const videoTracks = localStream.getVideoTracks(); if (!videoTracks.length) return; camOff = !camOff; videoTracks.forEach((t) => { t.enabled = !camOff; }); camBtn.textContent = camOff ? "Cam ON" : "Cam OFF"; camBtn.classList.toggle("off", camOff); });
-    async function flipCamera() {
-      if (!pc || !localStream || !localStream.getVideoTracks().length) return;
-      const prevFacing = facingMode; facingMode = facingMode === "user" ? "environment" : "user";
-      try {
-        const nextStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-        const nextTrack = nextStream.getVideoTracks()[0]; const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
-        if (sender && nextTrack) await sender.replaceTrack(nextTrack);
-        localStream.getVideoTracks().forEach((t) => { t.stop(); localStream.removeTrack(t); });
-        localStream.addTrack(nextTrack); applyVideoLayout();
-      } catch (_) { facingMode = prevFacing; }
-    }
-    flipBtn.addEventListener("click", flipCamera); fsFlipBtn.addEventListener("click", flipCamera);
-    spkBtn.addEventListener("click", async () => {
-      speakerBoost = !speakerBoost; spkBtn.textContent = speakerBoost ? "Spk ON" : "Speaker";
-      if (remoteVideo && typeof remoteVideo.setSinkId === "function") {
-        try { const devices = await navigator.mediaDevices.enumerateDevices(); const outputs = devices.filter((d) => d.kind === "audiooutput"); const target = speakerBoost ? outputs.find((d) => /speaker|loud/i.test(d.label)) : outputs.find((d) => /earpiece|communications|default/i.test(d.label)); if (target) await remoteVideo.setSinkId(target.deviceId); } catch (_) {}
-      }
-    });
-    function listenCall(myEmail) {
-      if (unsubCall) unsubCall();
-      unsubCall = onSnapshot(callDocRef, async (snap) => {
-        if (!snap.exists()) { incomingBox.style.display = "none"; stopRingAlert(); return; }
-        const data = snap.data(); latestCallData = data;
-        if (!data.offer || data.status === "ended") { incomingBox.style.display = "none"; stopRingAlert(); if (pc) await cleanupCall(false); return; }
-        if (data.updatedAt && data.updatedAt < CALL_START_TS - 120000 && !pc) return;
-        if (data.caller !== myEmail && !data.answer && !pc) {
-          incomingTitle.textContent = data.mode === "video" ? "Incoming Video Call" : "Incoming Voice Call";
-          incomingText.textContent = data.caller; incomingBox.style.display = "flex"; startRingAlert();
-        } else if (data.caller === myEmail && data.answer && pc && data.callId === activeCallId && pc.signalingState === "have-local-offer") {
-          incomingBox.style.display = "none"; stopRingAlert();
-          await pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {}); await flushRemoteIce();
-          callStateText.textContent = (activeCallMode === "video" ? "Video: " : "Voice: ") + "Connected"; remoteVideo.play().catch(() => {}); if (!timerInterval) startCallTimer();
-        }
-      });
-    }
-    async function cleanupCall(resetDoc = true) {
-      stopRingAlert(); clearDisconnectTimer();
-      if (unsubRemoteIce) { unsubRemoteIce(); unsubRemoteIce = null; }
-      if (dataChannel) { try { dataChannel.close(); } catch (_) {} dataChannel = null; }
-      if (pc) { pc.ontrack = null; pc.onicecandidate = null; pc.oniceconnectionstatechange = null; pc.close(); pc = null; }
-      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      localVideo.srcObject = null; remoteVideo.srcObject = null; remoteStream = null;
-      remoteIceQueue = []; activeCallId = null; incomingBox.style.display = "none"; hideCallDock();
-      if (resetDoc && auth.currentUser) {
-        try { await setDoc(callDocRef, { offer: null, answer: null, status: "ended", updatedAt: Date.now() }); await clearSubcollection(callerIceCol); await clearSubcollection(calleeIceCol); } catch (_) {}
-      }
-    }
-    hangupBtn.addEventListener("click", () => cleanupCall(true));
   </script>
 </body>
 </html>
