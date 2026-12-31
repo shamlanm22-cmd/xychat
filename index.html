@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="manifest" href="./manifest.json?v=3.9" />
+  <title>AB Connect Pro (Private 2-User)</title>
+  <style>
+    :root {
+      --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --accent-2: #2563eb;
+      --border: rgba(148, 163, 184, 0.16); --danger: #ef4444; --ok: #10b981;
+      --mine-bg: #0F172A; --peer-bg: #1E293B; --ring: rgba(59, 130, 246, 0.28);
+      --gold-border: #d4af37; --gold-bright: #f5d77f; --gold-glow: rgba(212, 175, 55, 0.34);
+    }
+    body[data-theme="ocean"] { --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b; --accent: #3b82f6; --accent-2: #2563eb; --ring: rgba(59, 130, 246, 0.28); }
+    body[data-theme="emerald"] { --bg: #071915; --bg-glow: #104235; --surface: #0d2822; --surface-2: #143c32; --accent: #10b981; --accent-2: #059669; --ring: rgba(16, 185, 129, 0.28); }
+    body[data-theme="sunset"] { --bg: #1c0c14; --bg-glow: #4d192e; --surface: #2c1320; --surface-2: #3d192c; --accent: #f43f5e; --accent-2: #e11d48; --ring: rgba(244, 63, 94, 0.28); }
+    body[data-theme="violet"] { --bg: #130b26; --bg-glow: #361c6e; --surface: #1e133d; --surface-2: #2b1b57; --accent: #a855f7; --accent-2: #7e22ce; --ring: rgba(168, 85, 247, 0.28); }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      display: flex; justify-content: center;
+      background: radial-gradient(circle at 50% -10%, var(--bg-glow) 0%, var(--bg) 62%);
+    }
+    .phone-frame {
+      width: 100%; max-width: 440px; min-height: 100dvh;
+      display: flex; flex-direction: column; background: var(--bg);
+      position: relative; contain: layout style;
+    }
+    @media (min-width: 520px) {
+      body { padding: 14px; align-items: center; }
+      .phone-frame {
+        min-height: calc(100dvh - 28px); max-height: 920px;
+        border-radius: 36px; overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .screen.active { display: flex; animation: fadeIn 0.16s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    #loginScreen { justify-content: center; padding: 20px; overflow-y: auto; }
+    .login-box {
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: 28px; padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .app-icon {
+      width: 60px; height: 60px; border-radius: 20px; margin: 0 auto 10px;
+      display: grid; place-items: center; font-weight: 800; font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--accent), var(--ok));
+    }
+    h1 { margin: 0; text-align: center; font-size: 1.35rem; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 5px 0 14px; }
+
+    .theme-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+    .theme-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.24); cursor: pointer; }
+    .theme-dot.active { border-color: #fff; transform: scale(1.14); }
+    .theme-dot[data-theme="ocean"] { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+    .theme-dot[data-theme="emerald"] { background: linear-gradient(135deg, #34d399, #059669); }
+    .theme-dot[data-theme="sunset"] { background: linear-gradient(135deg, #fb7185, #e11d48); }
+    .theme-dot[data-theme="violet"] { background: linear-gradient(135deg, #c084fc, #7e22ce); }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 4px; }
+    input {
+      width: 100%; padding: 11px 14px; border-radius: 14px;
+      border: 1.6px solid var(--gold-border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.42) 100%);
+      color: var(--text); font-size: 15px; line-height: 1.4; outline: none;
+    }
+    input:focus { border-color: var(--gold-bright); }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 12px; font-size: 0.8rem; color: var(--text); cursor: pointer;
+    }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--ok); }
+
+    .details-box { margin-top: 12px; border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; background: rgba(0,0,0,0.2); }
+    .details-box summary { cursor: pointer; font-size: 0.8rem; color: var(--gold-bright); font-weight: 600; }
+
+    .btn-primary {
+      width: 100%; margin-top: 16px; padding: 13px; border: 0; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    #loginErr { margin-top: 10px; font-size: 0.83rem; color: #fca5a5; min-height: 1.2em; white-space: pre-wrap; }
+    .footer-note { margin-top: 14px; text-align: center; font-size: 0.75rem; color: var(--muted); }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .peer-info { min-width: 0; }
+    .peer-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .peer-sub { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .presence-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; display: inline-block; flex-shrink: 0; }
+    .presence-dot.online { background: var(--ok); }
+    .typing-text { color: #34d399; font-weight: 600; }
+    .top-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: #fff;
+      border-radius: 999px; padding: 6px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .pill-call { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
+    .pill-video { background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-color: transparent; }
+    .pill-end { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: transparent; }
+
+    .theme-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 14px; background: rgba(0,0,0,0.22); border-bottom: 1px solid var(--border);
+      font-size: 0.73rem; color: var(--muted);
+    }
+    .theme-pills { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+    .theme-pills::-webkit-scrollbar { display: none; }
+    .theme-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+    }
+    .theme-pill.active { background: var(--accent); border-color: transparent; }
+
+    #incomingBox {
+      display: none; margin: 10px 12px 0; padding: 12px 14px; border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .incoming-actions { display: flex; gap: 6px; }
+
+    #callDock {
+      display: none; margin: 10px 12px 0; padding: 12px 14px; border-radius: 22px;
+      background: linear-gradient(135deg, var(--surface-2), var(--surface));
+      border: 1.5px solid var(--gold-border);
+    }
+    .call-row { display: flex; align-items: center; justify-content: space-between; }
+    .call-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+    .call-title { font-weight: 700; font-size: 0.88rem; }
+    .call-timer { font-variant-numeric: tabular-nums; font-size: 0.85rem; color: #a7f3d0; font-weight: 700; }
+    .call-stats { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+
+    .video-stage {
+      display: none; position: relative; margin-top: 10px;
+      border-radius: 18px; overflow: hidden; background: #020617;
+      border: 1.5px solid var(--gold-border); aspect-ratio: 4 / 3;
+    }
+    .video-stage.active { display: block; }
+    .video-stage.pseudo-fullscreen,
+    .video-stage:fullscreen {
+      position: fixed; inset: 0; margin: 0; z-index: 9999;
+      border-radius: 0; aspect-ratio: auto; width: 100vw; height: 100dvh;
+    }
+    #remoteVideo { width: 100%; height: 100%; object-fit: cover; display: block; background: #020617; }
+    #localVideo {
+      position: absolute; right: 12px; bottom: 12px;
+      width: 104px; height: 138px; object-fit: cover;
+      border-radius: 14px; border: 1.5px solid var(--gold-bright);
+      background: #0f172a; transform: scaleX(-1); cursor: pointer;
+    }
+    #localVideo.no-mirror { transform: none; }
+    .fs-controls {
+      display: none; position: absolute; top: 14px; right: 14px; z-index: 10000; gap: 8px;
+    }
+    .video-stage.pseudo-fullscreen .fs-controls,
+    .video-stage:fullscreen .fs-controls { display: flex; }
+    .fs-btn-mini {
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.82);
+      color: #fff; border-radius: 999px; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+
+    .dial-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+    .dial-btn {
+      min-width: 56px; height: 46px; padding: 0 11px; border-radius: 999px; border: 0; color: #fff;
+      font-weight: 700; font-size: 0.73rem; cursor: pointer;
+    }
+    .dial-mute { background: #334155; }
+    .dial-mute.active { background: #d97706; }
+    .dial-cam { background: #1d4ed8; }
+    .dial-cam.off { background: #475569; }
+    .dial-flip { background: #0f766e; }
+    .dial-fs { background: #6d28d9; }
+    .dial-spk { background: #1e3a8a; }
+    .dial-end { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    .chat-body-wrap { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    #messages {
+      flex: 1; overflow-y: auto; padding: 14px 12px;
+      display: flex; flex-direction: column; gap: 10px;
+      overscroll-behavior: contain; contain: strict;
+    }
+    .date-divider {
+      align-self: center; margin: 4px 0; padding: 4px 12px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+      color: #cbd5e1; font-size: 0.72rem; font-weight: 600;
+    }
+    .msg {
+      max-width: 82%; padding: 10px 14px; border-radius: 18px;
+      background: var(--peer-bg); color: #F1F5F9;
+      border: 1.5px solid var(--gold-border);
+      font-size: 15px; line-height: 1.5; word-break: break-word;
+      align-self: flex-start; border-bottom-left-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 0 rgba(120,88,12,0.55), 0 8px 18px rgba(0,0,0,0.35);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .msg.mine {
+      align-self: flex-end; background: var(--mine-bg); color: #F8FAFC;
+      border: 1.5px solid var(--gold-bright);
+      border-bottom-left-radius: 18px; border-bottom-right-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 0 rgba(120,88,12,0.65), 0 10px 20px rgba(2,6,23,0.55);
+    }
+    .msg.highlight {
+      box-shadow: 0 0 0 3px var(--gold-bright), 0 12px 24px rgba(212, 175, 55, 0.45);
+      transform: scale(1.015);
+    }
+    .msg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .msg-meta { font-size: 11.5px; line-height: 1.2; color: #E2E8F0; opacity: 0.88; }
+    .msg.mine .msg-meta { color: var(--gold-bright); }
+    .msg-actions { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .msg-act-btn {
+      border: 0; background: rgba(255,255,255,0.08); color: #e2e8f0;
+      border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .msg-act-btn.del { color: #fca5a5; }
+    .msg-quote {
+      border-left: 3px solid var(--gold-bright); padding: 4px 8px; margin-bottom: 6px;
+      border-radius: 8px; background: rgba(15, 23, 42, 0.55); font-size: 12px; color: #cbd5e1;
+      cursor: pointer;
+    }
+    .msg-quote-sender { font-weight: 700; color: var(--gold-bright); font-size: 11px; }
+    .msg-edited { font-size: 0.72rem; color: #94a3b8; margin-left: 5px; font-style: italic; }
+    .msg-reactions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .react-chip {
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.7);
+      color: #f8fafc; border-radius: 999px; padding: 1px 7px; font-size: 11px; cursor: pointer;
+    }
+    .msg-footer {
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+      margin-top: 5px; font-size: 11px; line-height: 1.2; flex-wrap: wrap;
+    }
+    .msg-ttl { color: #fbbf24; opacity: 0.9; font-variant-numeric: tabular-nums; }
+    .msg-time { color: #CBD5E1; opacity: 0.85; font-variant-numeric: tabular-nums; }
+    .msg-receipt { font-weight: 700; }
+    .msg-receipt.sent { color: #F8FAFC; opacity: 0.9; }
+    .msg-receipt.seen { color: #22C55E; text-shadow: 0 0 8px rgba(34, 197, 94, 0.4); }
+
+    #jumpBottomBtn {
+      display: none; position: absolute; right: 14px; bottom: 12px; z-index: 20;
+      border: 1px solid var(--gold-bright); background: rgba(15, 23, 42, 0.92);
+      color: #fff; border-radius: 999px; padding: 7px 12px; font-size: 0.76rem;
+      font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    #jumpBottomBtn.active { display: inline-flex; align-items: center; gap: 6px; }
+
+    .reply-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 12px; background: rgba(15, 23, 42, 0.9); border-top: 1px solid var(--border);
+      font-size: 0.76rem; color: #e2e8f0;
+    }
+    .reply-banner.active { display: flex; }
+    .reply-cancel {
+      border: 0; background: rgba(255,255,255,0.12); color: #fff;
+      border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; cursor: pointer;
+    }
+
+    .composer {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+    .composer input[type="text"] { flex: 1; margin: 0; padding: 10px 14px; border-radius: 999px; border: 1.6px solid var(--gold-border); }
+    .composer button {
+      border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 700; color: #fff;
+      cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    #attachBtn { background: var(--surface-2); border: 1px solid var(--border); }
+  </style>
+</head>
+<body data-theme="ocean">
+  <div class="phone-frame">
+    <section id="loginScreen" class="screen active">
+      <div class="login-box">
+        <div class="app-icon">AB</div>
+        <h1>AB Connect Pro</h1>
+        <div class="subtitle">Private 2-User Chat • 1h Seen Auto-Clear</div>
+
+        <div class="theme-row">
+          <button class="theme-dot active" type="button" data-theme="ocean" title="Ocean Blue"></button>
+          <button class="theme-dot" type="button" data-theme="emerald" title="Emerald Mint"></button>
+          <button class="theme-dot" type="button" data-theme="sunset" title="Sunset Coral"></button>
+          <button class="theme-dot" type="button" data-theme="violet" title="Royal Violet"></button>
+        </div>
+
+        <form id="loginForm" autocomplete="on" novalidate>
+          <label for="emailInput">Email (A or B only)</label>
+          <input id="emailInput" name="username" type="email" autocomplete="username" value="app-a@abconnect.example" required />
+
+          <label for="passwordInput">New Password</label>
+          <input id="passwordInput" name="password" type="password" autocomplete="current-password" required />
+
+          <label class="check-row">
+            <input id="keepSavedChk" type="checkbox" />
+            <span>ഈ സിസ്റ്റത്തിൽ പുതിയ Password സേവ് ചെയ്യുക</span>
+          </label>
+
+          <label for="partnerInput">Partner Display Name</label>
+          <input id="partnerInput" type="text" value="Account" />
+
+          <details class="details-box">
+            <summary>Optional TURN Server (4G/5G NAT Relay)</summary>
+            <label for="turnUrlInput">TURN URL (e.g. turn:relay.example.com:3478)</label>
+            <input id="turnUrlInput" type="text" placeholder="turn:..." />
+            <label for="turnUserInput">TURN Username</label>
+            <input id="turnUserInput" type="text" placeholder="username" />
+            <label for="turnPassInput">TURN Credential</label>
+            <input id="turnPassInput" type="password" placeholder="password" />
+          </details>
+
+          <button id="signInBtn" class="btn-primary" type="submit">Sign In</button>
+          <div id="loginErr" role="alert"></div>
+        </form>
+        <div class="footer-note">Private 2-User Build • Reset Password in Firebase</div>
+      </div>
+    </section>
+
+    <section id="chatScreen" class="screen">
+      <div class="topbar">
+        <div class="peer-info">
+          <div class="peer-name" id="peerTitle">AB Connect</div>
+          <div class="peer-sub">
+            <span class="presence-dot" id="presenceDot"></span>
+            <span id="userSub">Ready</span>
+          </div>
+        </div>
+        <div class="top-btns">
+          <button id="voiceBtn" class="pill-btn pill-call" type="button">Call</button>
+          <button id="videoBtn" class="pill-btn pill-video" type="button">Video</button>
+          <button id="clearChatBtn" class="pill-btn" type="button">Clear</button>
+          <button id="signOutBtn" class="pill-btn" type="button">Exit</button>
+        </div>
+      </div>
+
+      <div class="theme-bar">
+        <span>Auto-Clear: 1h after Seen</span>
+        <div class="theme-pills">
+          <button class="theme-pill active" type="button" data-theme="ocean">Ocean</button>
+          <button class="theme-pill" type="button" data-theme="emerald">Emerald</button>
+          <button class="theme-pill" type="button" data-theme="sunset">Sunset</button>
+          <button class="theme-pill" type="button" data-theme="violet">Violet</button>
+        </div>
+      </div>
+
+      <div id="incomingBox">
+        <div>
+          <div id="incomingTitle" style="font-weight:700;font-size:0.88rem;">Incoming Call</div>
+          <div id="incomingText" style="font-size:0.76rem;opacity:0.92;">Connecting...</div>
+        </div>
+        <div class="incoming-actions">
+          <button id="acceptCallBtn" class="pill-btn pill-call" type="button">Accept</button>
+          <button id="declineCallBtn" class="pill-btn pill-end" type="button">Decline</button>
+        </div>
+      </div>
+
+      <div id="callDock">
+        <div class="call-row">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span class="call-dot"></span>
+            <span class="call-title" id="callStateText">Calling...</span>
+          </div>
+          <span class="call-timer" id="callTimer">00:00</span>
+        </div>
+        <div id="videoStage" class="video-stage">
+          <div class="fs-controls">
+            <button id="fsMuteBtn" class="fs-btn-mini" type="button">Mute</button>
+            <button id="fsFlipBtn" class="fs-btn-mini" type="button">Flip</button>
+            <button id="fsExitBtn" class="fs-btn-mini" type="button">Exit Full</button>
+          </div>
+          <video id="remoteVideo" autoplay playsinline></video>
+          <video id="localVideo" autoplay playsinline muted title="Tap to swap"></video>
+        </div>
+        <div class="call-stats" id="callStats">ICE: waiting</div>
+        <div class="dial-controls">
+          <button id="muteBtn" class="dial-btn dial-mute" type="button">Mute</button>
+          <button id="camBtn" class="dial-btn dial-cam" type="button">Cam OFF</button>
+          <button id="flipBtn" class="dial-btn dial-flip" type="button">Flip</button>
+          <button id="fsBtn" class="dial-btn dial-fs" type="button">Fullscreen</button>
+          <button id="spkBtn" class="dial-btn dial-spk" type="button">Speaker</button>
+          <button id="hangupBtn" class="dial-btn dial-end" type="button">End</button>
+        </div>
+      </div>
+
+      <div class="chat-body-wrap">
+        <div id="messages"></div>
+        <button id="jumpBottomBtn" type="button">↓ New (<span id="unreadCount">0</span>)</button>
+      </div>
+
+      <div id="replyBanner" class="reply-banner">
+        <div id="replyText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Replying...</div>
+        <button id="cancelReplyBtn" class="reply-cancel" type="button">✕</button>
+      </div>
+
+      <form id="msgForm" class="composer">
+        <input id="fileInput" type="file" style="display:none;" />
+        <button id="attachBtn" type="button">+</button>
+        <input id="msgInput" type="text" placeholder="Message..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+
+  <script type="module">
+    const loginErrEl = document.getElementById("loginErr");
+    window.addEventListener("error", (e) => { if (loginErrEl) loginErrEl.textContent = "Script error: " + (e.message || e.filename); });
+    window.addEventListener("unhandledrejection", (e) => { if (loginErrEl) loginErrEl.textContent = "Promise error: " + (e.reason?.message || e.reason); });
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, setPersistence, browserLocalPersistence,
+      signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc,
+      query, orderBy, limit, onSnapshot, serverTimestamp, doc, setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvcX2OwCBbNEmHgPinjGCgVCWWK238V6Q",
+      authDomain: "messaging-app-17561.firebaseapp.com",
+      projectId: "messaging-app-17561",
+      storageBucket: "messaging-app-17561.firebasestorage.app",
+      messagingSenderId: "317734510803",
+      appId: "1:317734510803:web:9d02daeb1b7f539059b426"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+    const db = getFirestore(app);
+
+    const ALLOWED_USERS = [
+      "app-a@abconnect.example",
+      "app-b@abconnect.example"
+    ];
+
+    const ROOM_ID = "ab-private-room-v2";
+    const SEEN_TTL_1H_MS = 60 * 60 * 1000;
+    const UNSEEN_MAX_24H_MS = 24 * 60 * 60 * 1000;
+    const MAX_P2P_FILE_BYTES = 2 * 1024 * 1024;
+    const CALL_START_TS = Date.now();
+    const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
+    const DISPLAY_NAMES = {
+      "app-a@abconnect.example": "Audit",
+      "app-b@abconnect.example": "Account"
+    };
+
+    function isAllowedUser(email) {
+      return ALLOWED_USERS.includes((email || "").trim().toLowerCase());
+    }
+
+    function labelForSender(email) { return DISPLAY_NAMES[email] || email || ""; }
+    function formatBytes(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function applyTheme(theme) {
+      const next = VALID_THEMES.includes(theme) ? theme : "ocean";
+      document.body.setAttribute("data-theme", next);
+      localStorage.setItem("ab_theme_v2", next);
+      document.querySelectorAll(".theme-dot, .theme-pill").forEach((el) => {
+        el.classList.toggle("active", el.getAttribute("data-theme") === next);
+      });
+    }
+    document.querySelectorAll(".theme-dot, .theme-pill").forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-theme")));
+    });
+    applyTheme(localStorage.getItem("ab_theme_v2") || "ocean");
+
+    const loginScreen = document.getElementById("loginScreen");
+    const chatScreen = document.getElementById("chatScreen");
+    const loginForm = document.getElementById("loginForm");
+    const signInBtn = document.getElementById("signInBtn");
+    const loginErr = document.getElementById("loginErr");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const keepSavedChk = document.getElementById("keepSavedChk");
+    const partnerInput = document.getElementById("partnerInput");
+    const turnUrlInput = document.getElementById("turnUrlInput");
+    const turnUserInput = document.getElementById("turnUserInput");
+    const turnPassInput = document.getElementById("turnPassInput");
+
+    const SAVED_CREDS_KEY = "ab_saved_creds_v2";
+    function loadSavedCreds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVED_CREDS_KEY) || "null");
+        if (!raw) return;
+        keepSavedChk.checked = raw.keepSaved === true;
+        if (keepSavedChk.checked) {
+          if (raw.email && isAllowedUser(raw.email)) emailInput.value = raw.email;
+          if (raw.password) passwordInput.value = raw.password;
+        }
+      } catch (_) {}
+    }
+    function saveOrClearCreds(email, password) {
+      try {
+        if (keepSavedChk.checked) localStorage.setItem(SAVED_CREDS_KEY, JSON.stringify({ keepSaved: true, email, password }));
+        else localStorage.removeItem(SAVED_CREDS_KEY);
+      } catch (_) {}
+    }
+    loadSavedCreds();
+
+    turnUrlInput.value = localStorage.getItem("ab_turn_url_v2") || "";
+    turnUserInput.value = localStorage.getItem("ab_turn_user_v2") || "";
+    turnPassInput.value = localStorage.getItem("ab_turn_pass_v2") || "";
+
+    const peerTitle = document.getElementById("peerTitle");
+    const userSub = document.getElementById("userSub");
+    const presenceDot = document.getElementById("presenceDot");
+    const messagesEl = document.getElementById("messages");
+    const jumpBottomBtn = document.getElementById("jumpBottomBtn");
+    const unreadCountEl = document.getElementById("unreadCount");
+    const replyBanner = document.getElementById("replyBanner");
+    const replyText = document.getElementById("replyText");
+    const cancelReplyBtn = document.getElementById("cancelReplyBtn");
+    const msgForm = document.getElementById("msgForm");
+    const msgInput = document.getElementById("msgInput");
+    const fileInput = document.getElementById("fileInput");
+    const attachBtn = document.getElementById("attachBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const videoBtn = document.getElementById("videoBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const camBtn = document.getElementById("camBtn");
+    const flipBtn = document.getElementById("flipBtn");
+    const fsBtn = document.getElementById("fsBtn");
+    const fsMuteBtn = document.getElementById("fsMuteBtn");
+    const fsFlipBtn = document.getElementById("fsFlipBtn");
+    const fsExitBtn = document.getElementById("fsExitBtn");
+    const spkBtn = document.getElementById("spkBtn");
+    const hangupBtn = document.getElementById("hangupBtn");
+    const callDock = document.getElementById("callDock");
+    const callStateText = document.getElementById("callStateText");
+    const callTimer = document.getElementById("callTimer");
+    const callStats = document.getElementById("callStats");
+    const videoStage = document.getElementById("videoStage");
+    const localVideo = document.getElementById("localVideo");
+    const remoteVideo = document.getElementById("remoteVideo");
+    const incomingBox = document.getElementById("incomingBox");
+    const incomingTitle = document.getElementById("incomingTitle");
+    const incomingText = document.getElementById("incomingText");
+    const acceptCallBtn = document.getElementById("acceptCallBtn");
+    const declineCallBtn = document.getElementById("declineCallBtn");
+
+    let unsubMsgs = null, unsubCall = null, unsubRemoteIce = null, unsubPresence = null;
+    let presenceTimer = null, presencePollTimer = null, purgeTimer = null, statsTimer = null, disconnectTimer = null, timerInterval = null, ringInterval = null, typingTimer = null;
+    let pc = null, dataChannel = null, localStream = null, remoteStream = null, ringCtx = null;
+    let latestCallData = null, remoteIceQueue = [];
+    let isMuted = false, camOff = false, speakerBoost = false, callBusy = false, videoSwapped = false;
+    let activeCallId = null, activeCallMode = "audio", callSeconds = 0, facingMode = "user";
+    let peerOnlineState = false, peerTypingState = false, peerLastSeenMs = 0, currentUserEmail = "";
+    let replyTarget = null, unreadBelow = 0, lastRenderedCount = 0;
+    const markedSeenIds = new Set();
+    let cachedDocs = [];
+    let p2pFiles = [];
+
+    function isNearBottom() {
+      return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 90;
+    }
+    function updateUnreadUi() {
+      unreadCountEl.textContent = String(unreadBelow);
+      jumpBottomBtn.classList.toggle("active", unreadBelow > 0);
+    }
+    messagesEl.addEventListener("scroll", () => {
+      if (isNearBottom()) { unreadBelow = 0; updateUnreadUi(); }
+    });
+    jumpBottomBtn.addEventListener("click", () => {
+      unreadBelow = 0; updateUnreadUi();
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+
+    function setReplyTarget(msg) {
+      replyTarget = msg ? { id: msg.id, sender: msg.sender, text: msg.text || "" } : null;
+      if (replyTarget) {
+        replyText.textContent = `Reply to ${labelForSender(replyTarget.sender)}: ${replyTarget.text}`;
+        replyBanner.classList.add("active");
+        msgInput.focus();
+      } else {
+        replyBanner.classList.remove("active");
+      }
+    }
+    cancelReplyBtn.addEventListener("click", () => setReplyTarget(null));
+
+    function isExpiredMsg(m, now = Date.now()) {
+      const created = m.createdAtMs || 0;
+      if (m.readAt) return (now - m.readAt) >= SEEN_TTL_1H_MS;
+      return created > 0 && (now - created) >= UNSEEN_MAX_24H_MS;
+    }
+    function remainingSeenLabel(readAt, now = Date.now()) {
+      if (!readAt) return "";
+      const mins = Math.ceil(Math.max(0, SEEN_TTL_1H_MS - (now - readAt)) / 60000);
+      return mins <= 1 ? "<1m left" : `${mins}m left`;
+    }
+    function dayKeyIST(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); }
+    function dayLabelIST(ms) {
+      const key = dayKeyIST(ms);
+      if (key === dayKeyIST(Date.now())) return "Today";
+      if (key === dayKeyIST(Date.now() - 86400000)) return "Yesterday";
+      return new Date(ms).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+    }
+    function formatMsgTime(ts) {
+      const ms = typeof ts === "number" ? ts : (ts?.toMillis ? ts.toMillis() : (ts ? new Date(ts).getTime() : NaN));
+      if (!Number.isFinite(ms)) return "";
+      return new Date(ms).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
+    }
+    function formatLastSeen(ms) {
+      if (!ms) return "Offline";
+      const timeStr = formatMsgTime(ms);
+      const key = dayKeyIST(ms);
+      if (key === dayKeyIST(Date.now())) return `Last seen today ${timeStr}`;
+      if (key === dayKeyIST(Date.now() - 86400000)) return `Last seen yesterday ${timeStr}`;
+      const dStr = new Date(ms).toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "Asia/Kolkata" });
+      return `Last seen ${dStr}, ${timeStr}`;
+    }
+    function updateStatusLine() {
+      if (!currentUserEmail) return;
+      presenceDot.classList.toggle("online", peerOnlineState);
+      if (peerTypingState) userSub.innerHTML = `<span class="typing-text">Typing...</span>`;
+      else if (peerOnlineState) userSub.textContent = "Online";
+      else userSub.textContent = formatLastSeen(peerLastSeenMs);
+    }
+
+    function appendFooter(div, timeMs, isMine, isSeen, readAt) {
+      const footer = document.createElement("div");
+      footer.className = "msg-footer";
+      if (isSeen) {
+        const ttl = document.createElement("span");
+        ttl.className = "msg-ttl"; ttl.textContent = remainingSeenLabel(readAt);
+        footer.appendChild(ttl);
+      }
+      const timeEl = document.createElement("span");
+      timeEl.className = "msg-time"; timeEl.textContent = formatMsgTime(timeMs);
+      footer.appendChild(timeEl);
+      if (isMine) {
+        const receipt = document.createElement("span");
+        receipt.className = "msg-receipt " + (isSeen ? "seen" : "sent");
+        receipt.textContent = isSeen ? "✓✓ Seen" : "✓ Sent";
+        footer.appendChild(receipt);
+      }
+      div.appendChild(footer);
+    }
+
+    function localStoreKey(email) { return `ab_msgs_v2_${(email || "default").replace(/[^a-zA-Z0-9]/g, "_")}`; }
+    function readLocalCache(email) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(localStoreKey(email)) || "[]");
+        const now = Date.now();
+        const fresh = Array.isArray(raw) ? raw.filter((m) => !m.deleted && !isExpiredMsg(m, now)) : [];
+        localStorage.setItem(localStoreKey(email), JSON.stringify(fresh));
+        return fresh;
+      } catch (_) { return []; }
+    }
+    function writeLocalCache(email, items) {
+      try {
+        const now = Date.now();
+        localStorage.setItem(localStoreKey(email), JSON.stringify(items.filter((m) => !m.deleted && !isExpiredMsg(m, now)).slice(-120)));
+      } catch (_) {}
+    }
+
+    function purgeExpiredLocalAndServer(myEmail) {
+      const now = Date.now();
+      const freshLocal = readLocalCache(myEmail);
+      cachedDocs = cachedDocs.filter((d) => !d.deleted && !isExpiredMsg(d, now));
+      p2pFiles = p2pFiles.filter((f) => !isExpiredMsg(f, now));
+      renderMessages(myEmail, freshLocal);
+      getDocs(query(collection(db, "rooms", ROOM_ID, "messages"), limit(100)))
+        .then((snap) => {
+          snap.forEach((d) => {
+            const data = d.data();
+            const ts = data.createdAtMs || (data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now());
+            if (data.deleted || isExpiredMsg({ createdAtMs: ts, readAt: data.readAt || null }, now)) deleteDoc(d.ref).catch(() => {});
+          });
+        })
+        .catch(() => {});
+    }
+
+    async function handleEditMessage(msg) {
+      if (!msg?.id || String(msg.id).startsWith("local-") || msg.deleted) return;
+      const nextText = prompt("മെസ്സേജ് എഡിറ്റ് ചെയ്യുക:", msg.text || "");
+      if (nextText === null) return;
+      const trimmed = nextText.trim();
+      if (!trimmed || trimmed === msg.text) return;
+      try { await updateDoc(doc(db, "rooms", ROOM_ID, "messages", msg.id), { text: trimmed, editedAt: Date.now() }); }
+      catch (err) { userSub.textContent = "Edit failed: " + (err.code || err.message); }
+    }
+
+    async function handleDeleteMessage(msg) {
+      if (!msg?.id || String(msg.id).startsWith("local-")) return;
+      if (!confirm("ഈ മെസ്സേജ് മായ്ക്കണോ?")) return;
+      cachedDocs = cachedDocs.filter((d) => d.id !== msg.id);
+      renderMessages(currentUserEmail, cachedDocs);
+      try { await deleteDoc(doc(db, "rooms", ROOM_ID, "messages", msg.id)); }
+      catch (err) { alert("Delete failed: " + (err.code || err.message)); }
+    }
+
+    async function handleToggleReaction(msg, emoji) {
+      if (!msg?.id || String(msg.id).startsWith("local-") || msg.deleted || !currentUserEmail) return;
+      const current = { ...(msg.reactions || {}) };
+      if (current[currentUserEmail] === emoji) delete current[currentUserEmail];
+      else current[currentUserEmail] = emoji;
+      try { await updateDoc(doc(db, "rooms", ROOM_ID, "messages", msg.id), { reactions: current }); }
+      catch (err) { userSub.textContent = "Reaction failed: " + (err.code || err.message); }
+    }
+
+    async function copyMsgText(text, btn) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent; btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      } catch (_) {}
+    }
+
+    function jumpToMessage(msgId) {
+      if (!msgId) return;
+      const el = messagesEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("highlight");
+      setTimeout(() => el.classList.remove("highlight"), 1400);
+    }
+
+    function renderMessages(myEmail, fallbackLocal = []) {
+      const wasNearBottom = isNearBottom() || lastRenderedCount === 0;
+      const now = Date.now();
+      const list = (cachedDocs.length > 0 ? cachedDocs : fallbackLocal).filter((m) => !m.deleted && !isExpiredMsg(m, now));
+      const frag = document.createDocumentFragment();
+      let lastDay = "";
+
+      list.forEach((m) => {
+        const ms = m.createdAtMs || now;
+        const dk = dayKeyIST(ms);
+        if (dk !== lastDay) {
+          lastDay = dk;
+          const divider = document.createElement("div");
+          divider.className = "date-divider"; divider.textContent = dayLabelIST(ms);
+          frag.appendChild(divider);
+        }
+
+        const isMine = m.sender === myEmail;
+        const div = document.createElement("div");
+        div.className = "msg" + (isMine ? " mine" : "");
+        if (m.id) div.dataset.msgId = m.id;
+
+        const top = document.createElement("div");
+        top.className = "msg-top";
+        const meta = document.createElement("div");
+        meta.className = "msg-meta"; meta.textContent = labelForSender(m.sender);
+        top.appendChild(meta);
+
+        if (!String(m.id || "").startsWith("local-")) {
+          const acts = document.createElement("div");
+          acts.className = "msg-actions";
+
+          const repBtn = document.createElement("button");
+          repBtn.type = "button"; repBtn.className = "msg-act-btn"; repBtn.textContent = "Reply";
+          repBtn.addEventListener("click", () => setReplyTarget(m));
+          acts.appendChild(repBtn);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button"; copyBtn.className = "msg-act-btn"; copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", () => copyMsgText(m.text || "", copyBtn));
+          acts.appendChild(copyBtn);
+
+          const reactBtn = document.createElement("button");
+          reactBtn.type = "button"; reactBtn.className = "msg-act-btn"; reactBtn.textContent = "👍";
+          reactBtn.addEventListener("click", () => handleToggleReaction(m, "👍"));
+          acts.appendChild(reactBtn);
+
+          const heartBtn = document.createElement("button");
+          heartBtn.type = "button"; heartBtn.className = "msg-act-btn"; heartBtn.textContent = "❤️";
+          heartBtn.addEventListener("click", () => handleToggleReaction(m, "❤️"));
+          acts.appendChild(heartBtn);
+
+          if (isMine) {
+            const editBtn = document.createElement("button");
+            editBtn.type = "button"; editBtn.className = "msg-act-btn"; editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", () => handleEditMessage(m));
+            const delBtn = document.createElement("button");
+            delBtn.type = "button"; delBtn.className = "msg-act-btn del"; delBtn.textContent = "Del";
+            delBtn.addEventListener("click", () => handleDeleteMessage(m));
+            acts.appendChild(editBtn); acts.appendChild(delBtn);
+          }
+          top.appendChild(acts);
+        }
+        div.appendChild(top);
+
+        if (m.replyTo && m.replyTo.text) {
+          const qBox = document.createElement("div");
+          qBox.className = "msg-quote";
+          qBox.title = "Tap to jump";
+          qBox.addEventListener("click", () => jumpToMessage(m.replyTo.id));
+          const qSender = document.createElement("div");
+          qSender.className = "msg-quote-sender"; qSender.textContent = labelForSender(m.replyTo.sender);
+          const qBody = document.createElement("div");
+          qBody.textContent = m.replyTo.text;
+          qBox.appendChild(qSender); qBox.appendChild(qBody);
+          div.appendChild(qBox);
+        }
+
+        const body = document.createElement("div");
+        body.textContent = m.text || "";
+        if (m.editedAt) {
+          const ed = document.createElement("span");
+          ed.className = "msg-edited"; ed.textContent = `(edited ${formatMsgTime(m.editedAt)})`;
+          body.appendChild(ed);
+        }
+        div.appendChild(body);
+
+        if (m.reactions && typeof m.reactions === "object") {
+          const counts = {};
+          Object.values(m.reactions).forEach((em) => { if (em) counts[em] = (counts[em] || 0) + 1; });
+          const entries = Object.entries(counts);
+          if (entries.length > 0) {
+            const rRow = document.createElement("div");
+            rRow.className = "msg-reactions";
+            entries.forEach(([em, cnt]) => {
+              const chip = document.createElement("button");
+              chip.type = "button"; chip.className = "react-chip"; chip.textContent = `${em} ${cnt}`;
+              chip.addEventListener("click", () => handleToggleReaction(m, em));
+              rRow.appendChild(chip);
+            });
+            div.appendChild(rRow);
+          }
+        }
+
+        appendFooter(div, ms, isMine, Boolean(m.readAt), m.readAt);
+        frag.appendChild(div);
+      });
+
+      p2pFiles.filter((f) => !isExpiredMsg(f, now)).forEach((f) => {
+        const ms = f.createdAtMs || now;
+        const dk = dayKeyIST(ms);
+        if (dk !== lastDay) {
+          lastDay = dk;
+          const divider = document.createElement("div");
+          divider.className = "date-divider"; divider.textContent = dayLabelIST(ms);
+          frag.appendChild(divider);
+        }
+        const isMine = f.sender === myEmail;
+        const div = document.createElement("div");
+        div.className = "msg" + (isMine ? " mine" : "");
+        const meta = document.createElement("div");
+        meta.className = "msg-meta"; meta.textContent = `${labelForSender(f.sender)} • P2P File`;
+        div.appendChild(meta);
+        const link = document.createElement("a");
+        link.href = f.fileData; link.download = f.fileName;
+        const sizeLabel = f.fileSize ? ` (${formatBytes(f.fileSize)})` : "";
+        link.textContent = `📎 ${f.fileName}${sizeLabel}`; link.style.color = "#e2e8f0";
+        div.appendChild(link);
+        appendFooter(div, ms, false, false, null);
+        frag.appendChild(div);
+      });
+
+      const added = Math.max(0, list.length - lastRenderedCount);
+      lastRenderedCount = list.length;
+      messagesEl.replaceChildren(frag);
+
+      if (wasNearBottom) {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        unreadBelow = 0;
+      } else if (added > 0) {
+        unreadBelow += added;
+      }
+      updateUnreadUi();
+    }
+
+    function playRingTone() {
+      try {
+        if (!ringCtx) ringCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ringCtx.state === "suspended") ringCtx.resume().catch(() => {});
+        const osc = ringCtx.createOscillator(); const gain = ringCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(740, ringCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, ringCtx.currentTime);
+        osc.connect(gain); gain.connect(ringCtx.destination);
+        osc.start(); osc.stop(ringCtx.currentTime + 0.35);
+      } catch (_) {}
+    }
+    function startRingAlert() {
+      stopRingAlert();
+      if (navigator.vibrate) navigator.vibrate([300, 200, 300]);
+      playRingTone();
+      ringInterval = setInterval(() => { if (navigator.vibrate) navigator.vibrate([300, 200, 300]); playRingTone(); }, 1800);
+    }
+    function stopRingAlert() { if (ringInterval) { clearInterval(ringInterval); ringInterval = null; } if (navigator.vibrate) navigator.vibrate(0); }
+
+    function buildRtcConfig() {
+      const servers = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }];
+      const turnUrl = (localStorage.getItem("ab_turn_url_v2") || "").trim();
+      if (turnUrl) {
+        const entry = { urls: turnUrl };
+        const u = (localStorage.getItem("ab_turn_user_v2") || "").trim();
+        const p = (localStorage.getItem("ab_turn_pass_v2") || "").trim();
+        if (u) entry.username = u;
+        if (p) entry.credential = p;
+        servers.push(entry);
+      }
+      return { iceServers: servers, iceCandidatePoolSize: 6, bundlePolicy: "max-bundle" };
+    }
+
+    function showScreen(which) {
+      loginScreen.classList.toggle("active", which === "login");
+      chatScreen.classList.toggle("active", which === "chat");
+    }
+
+    function detachListeners() {
+      stopRingAlert();
+      [unsubMsgs, unsubCall, unsubRemoteIce, unsubPresence].forEach((fn) => { if (fn) fn(); });
+      unsubMsgs = unsubCall = unsubRemoteIce = unsubPresence = null;
+      if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+      if (presencePollTimer) { clearInterval(presencePollTimer); presencePollTimer = null; }
+      if (purgeTimer) { clearInterval(purgeTimer); purgeTimer = null; }
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+      peerOnlineState = false; peerTypingState = false; markedSeenIds.clear(); lastRenderedCount = 0; unreadBelow = 0; updateUnreadUi();
+    }
+
+    function startPresence(email) {
+      const myKey = email.replace(/[^a-zA-Z0-9]/g, "_");
+      const myRef = doc(db, "rooms", ROOM_ID, "presence", myKey);
+      const ping = (isOnline = true) => setDoc(myRef, { email, lastSeen: Date.now(), online: isOnline }, { merge: true }).catch(() => {});
+      ping(true);
+      presenceTimer = setInterval(() => ping(true), 60000);
+      document.addEventListener("visibilitychange", () => { if (auth.currentUser) ping(!document.hidden); });
+      window.addEventListener("beforeunload", () => { if (auth.currentUser) ping(false); });
+
+      let lastSnap = null;
+      const checkPeer = (snap) => {
+        const now = Date.now();
+        let peerOnline = false, peerTyping = false, lastSeen = 0;
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data.email && data.email !== email && isAllowedUser(data.email)) {
+            if (data.lastSeen && data.lastSeen > lastSeen) lastSeen = data.lastSeen;
+            if (data.online !== false && now - (data.lastSeen || 0) < 120000) peerOnline = true;
+            if ((data.typingUntil || 0) > now) peerTyping = true;
+          }
+        });
+        peerOnlineState = peerOnline; peerTypingState = peerTyping; peerLastSeenMs = lastSeen;
+        updateStatusLine();
+      };
+      unsubPresence = onSnapshot(collection(db, "rooms", ROOM_ID, "presence"), (snap) => { lastSnap = snap; checkPeer(snap); });
+      presencePollTimer = setInterval(() => { if (lastSnap) checkPeer(lastSnap); }, 1500);
+    }
+
+    msgInput.addEventListener("input", () => {
+      const user = auth.currentUser; if (!user || !isAllowedUser(user.email)) return;
+      const myKey = user.email.replace(/[^a-zA-Z0-9]/g, "_");
+      const myRef = doc(db, "rooms", ROOM_ID, "presence", myKey);
+      setDoc(myRef, { email: user.email, lastSeen: Date.now(), online: true, typingUntil: Date.now() + 2500 }, { merge: true }).catch(() => {});
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => { setDoc(myRef, { typingUntil: 0 }, { merge: true }).catch(() => {}); }, 2600);
+    });
+
+    function startCallTimer() {
+      stopCallTimer(); callSeconds = 0; callTimer.textContent = "00:00";
+      timerInterval = setInterval(() => {
+        callSeconds += 1;
+        callTimer.textContent = `${String(Math.floor(callSeconds / 60)).padStart(2, "0")}:${String(callSeconds % 60).padStart(2, "0")}`;
+      }, 1000);
+      startStatsLoop();
+    }
+    function stopCallTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } if (statsTimer) { clearInterval(statsTimer); statsTimer = null; } callTimer.textContent = "00:00"; callStats.textContent = "ICE: waiting"; }
+    function startStatsLoop() {
+      if (statsTimer) clearInterval(statsTimer);
+      statsTimer = setInterval(async () => {
+        if (!pc) return;
+        try {
+          const stats = await pc.getStats(); let rttMs = null, lost = 0;
+          stats.forEach((rep) => {
+            if (rep.type === "candidate-pair" && rep.nominated && typeof rep.currentRoundTripTime === "number") rttMs = Math.round(rep.currentRoundTripTime * 1000);
+            if (rep.type === "remote-inbound-rtp" && typeof rep.packetsLost === "number") lost = rep.packetsLost;
+          });
+          callStats.textContent = `ICE: ${pc.iceConnectionState}${rttMs !== null ? ` • RTT ${rttMs}ms` : ""} • Loss ${lost}`;
+        } catch (_) {}
+      }, 2500);
+    }
+
+    function applyVideoLayout() {
+      if (!videoSwapped) { remoteVideo.srcObject = remoteStream; localVideo.srcObject = localStream && localStream.getVideoTracks().length ? localStream : null; }
+      else { remoteVideo.srcObject = localStream && localStream.getVideoTracks().length ? localStream : null; localVideo.srcObject = remoteStream; }
+      localVideo.classList.toggle("no-mirror", facingMode !== "user");
+    }
+    localVideo.addEventListener("click", () => { videoSwapped = !videoSwapped; applyVideoLayout(); });
+
+    function showCallDock(stateText, mode) {
+      stopRingAlert(); activeCallMode = mode || "audio";
+      callStateText.textContent = (activeCallMode === "video" ? "Video: " : "Voice: ") + stateText;
+      videoStage.classList.toggle("active", activeCallMode === "video");
+      const hasVideo = Boolean(localStream && localStream.getVideoTracks().length > 0);
+      camBtn.style.display = activeCallMode === "video" && hasVideo ? "inline-block" : "none";
+      flipBtn.style.display = activeCallMode === "video" && hasVideo ? "inline-block" : "none";
+      fsBtn.style.display = activeCallMode === "video" ? "inline-block" : "none";
+      callDock.style.display = "block"; voiceBtn.style.display = "none"; videoBtn.style.display = "none";
+    }
+    function exitFullscreenSafe() { videoStage.classList.remove("pseudo-fullscreen"); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
+    fsBtn.addEventListener("click", async () => {
+      if (videoStage.classList.contains("pseudo-fullscreen") || document.fullscreenElement) { exitFullscreenSafe(); return; }
+      try { if (videoStage.requestFullscreen) await videoStage.requestFullscreen(); else videoStage.classList.add("pseudo-fullscreen"); }
+      catch (_) { videoStage.classList.add("pseudo-fullscreen"); }
+      remoteVideo.play().catch(() => {});
+    });
+    fsExitBtn.addEventListener("click", exitFullscreenSafe);
+
+    function hideCallDock() {
+      exitFullscreenSafe(); videoSwapped = false; callDock.style.display = "none"; videoStage.classList.remove("active");
+      voiceBtn.style.display = "inline-block"; videoBtn.style.display = "inline-block";
+      isMuted = false; camOff = false; speakerBoost = false; facingMode = "user";
+      muteBtn.textContent = "Mute"; muteBtn.classList.remove("active"); fsMuteBtn.textContent = "Mute";
+      camBtn.textContent = "Cam OFF"; camBtn.classList.remove("off"); localVideo.classList.remove("no-mirror");
+      spkBtn.textContent = "Speaker"; stopCallTimer();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+      const partner = partnerInput.value.trim() || "Partner";
+      if (!email || !password) { loginErr.textContent = "Email-ഉം Password-ഉം നൽകുക."; return; }
+      if (!isAllowedUser(email)) { loginErr.textContent = "ഈ ആപ്പ് രണ്ടുപേർക്ക് മാത്രം ഉള്ളതാണ്. അനുവദിച്ച Email ഉപയോഗിക്കുക."; return; }
+      localStorage.setItem("ab_partner_name_v2", partner);
+      localStorage.setItem("ab_turn_url_v2", turnUrlInput.value.trim());
+      localStorage.setItem("ab_turn_user_v2", turnUserInput.value.trim());
+      localStorage.setItem("ab_turn_pass_v2", turnPassInput.value);
+      signInBtn.disabled = true; signInBtn.textContent = "Signing in..."; loginErr.textContent = "";
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        await signInWithEmailAndPassword(auth, email, password);
+        saveOrClearCreds(email, password);
+      } catch (err) { loginErr.textContent = `${err.code || "auth-error"}: ${err.message || err}`; }
+      finally { signInBtn.disabled = false; signInBtn.textContent = "Sign In"; }
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      if (auth.currentUser) {
+        const myKey = auth.currentUser.email.replace(/[^a-zA-Z0-9]/g, "_");
+        await setDoc(doc(db, "rooms", ROOM_ID, "presence", myKey), { typingUntil: 0, online: false, lastSeen: Date.now() }, { merge: true }).catch(() => {});
+      }
+      await cleanupCall(false); detachListeners(); await signOut(auth); loadSavedCreds();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const email = (user.email || "").toLowerCase();
+        if (!isAllowedUser(email)) {
+          await signOut(auth);
+          loginErr.textContent = "ഈ അക്കൗണ്ടിന് ഈ ചാറ്റ് റൂമിൽ പ്രവേശനമില്ല.";
+          showScreen("login");
+          return;
+        }
+        currentUserEmail = email;
+        const defaultPartner = currentUserEmail === ALLOWED_USERS[0] ? labelForSender(ALLOWED_USERS[1]) : labelForSender(ALLOWED_USERS[0]);
+        peerTitle.textContent = localStorage.getItem("ab_partner_name_v2") || defaultPartner;
+        userSub.textContent = currentUserEmail;
+        showScreen("chat");
+        const localItems = readLocalCache(currentUserEmail);
+        cachedDocs = localItems; renderMessages(currentUserEmail, localItems);
+        subscribeMessages(currentUserEmail); listenCall(currentUserEmail); startPresence(currentUserEmail);
+        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 60000);
+      } else { currentUserEmail = ""; detachListeners(); latestCallData = null; loadSavedCreds(); showScreen("login"); }
+    });
+
+    function subscribeMessages(myEmail) {
+      if (unsubMsgs) unsubMsgs();
+      const q = query(collection(db, "rooms", ROOM_ID, "messages"), orderBy("createdAt", "asc"), limit(100));
+      unsubMsgs = onSnapshot(q, (snap) => {
+        const now = Date.now(); const docs = [];
+        snap.forEach((d) => {
+          const m = d.data();
+          const ts = m.createdAtMs || (m.createdAt?.toMillis ? m.createdAt.toMillis() : now);
+          const item = {
+            id: d.id, sender: m.sender || "", text: m.text || "",
+            readAt: m.readAt || null, createdAtMs: ts,
+            editedAt: m.editedAt || null, deleted: Boolean(m.deleted),
+            replyTo: m.replyTo || null, reactions: m.reactions || {}
+          };
+          if (item.deleted || isExpiredMsg(item, now)) { deleteDoc(d.ref).catch(() => {}); return; }
+          docs.push(item);
+        });
+        cachedDocs = docs; writeLocalCache(myEmail, docs); renderMessages(myEmail, docs);
+        snap.docChanges().forEach((ch) => {
+          const d = ch.doc; const m = d.data();
+          if (m.sender !== myEmail && !m.readAt && !markedSeenIds.has(d.id)) {
+            markedSeenIds.add(d.id);
+            updateDoc(doc(db, "rooms", ROOM_ID, "messages", d.id), { readAt: Date.now(), readBy: myEmail }).catch(() => { markedSeenIds.delete(d.id); });
+          }
+        });
+      }, (err) => { userSub.textContent = "Chat sync: " + (err.code || err.message); renderMessages(myEmail, readLocalCache(myEmail)); });
+    }
+
+    clearChatBtn.addEventListener("click", async () => {
+      const myEmail = auth.currentUser?.email || "";
+      cachedDocs = []; p2pFiles = []; writeLocalCache(myEmail, []); renderMessages(myEmail, []);
+      try { const snap = await getDocs(collection(db, "rooms", ROOM_ID, "messages")); await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {}))); } catch (_) {}
+    });
+
+    msgForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser; const text = msgInput.value.trim();
+      if (!user || !isAllowedUser(user.email) || !text) return;
+      msgInput.value = "";
+      const quote = replyTarget ? { id: replyTarget.id, sender: replyTarget.sender, text: replyTarget.text } : null;
+      setReplyTarget(null);
+      const myKey = user.email.replace(/[^a-zA-Z0-9]/g, "_");
+      setDoc(doc(db, "rooms", ROOM_ID, "presence", myKey), { typingUntil: 0 }, { merge: true }).catch(() => {});
+      const nowMs = Date.now();
+      const tempItem = { id: "local-" + nowMs, sender: user.email, text, readAt: null, createdAtMs: nowMs, editedAt: null, deleted: false, replyTo: quote, reactions: {} };
+      cachedDocs = [...cachedDocs, tempItem]; writeLocalCache(user.email, cachedDocs); renderMessages(user.email, cachedDocs);
+      try {
+        await addDoc(collection(db, "rooms", ROOM_ID, "messages"), {
+          sender: user.email, text, createdAt: serverTimestamp(), createdAtMs: nowMs,
+          readAt: null, readBy: null, editedAt: null, deleted: false, replyTo: quote, reactions: {}
+        });
+      } catch (err) { userSub.textContent = "Send failed: " + (err.code || err.message); }
+    });
+
+    function bindDataChannel(dc) {
+      dataChannel = dc;
+      dc.onmessage = (ev) => {
+        try {
+          const payload = JSON.parse(ev.data);
+          if (payload.type === "file" && payload.fileData && payload.fileName) {
+            p2pFiles.push({ ...payload, createdAtMs: payload.createdAtMs || Date.now() });
+            renderMessages(auth.currentUser?.email || "", cachedDocs);
+          }
+        } catch (_) {}
+      };
+    }
+
+    attachBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      const user = auth.currentUser; const file = fileInput.files?.[0];
+      if (!user || !file) return;
+      if (file.size > MAX_P2P_FILE_BYTES) { alert("P2P ഫയൽ 2MB-ൽ താഴെ ആയിരിക്കണം."); fileInput.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const payload = { type: "file", sender: user.email, fileName: file.name, fileSize: file.size, fileData: reader.result, createdAtMs: Date.now() };
+        p2pFiles.push(payload); renderMessages(user.email, cachedDocs);
+        if (dataChannel && dataChannel.readyState === "open") dataChannel.send(JSON.stringify(payload));
+        else userSub.textContent = "Call/Video കണക്ട് ആകുമ്പോൾ ഫയൽ P2P ആയി അയക്കാം";
+        fileInput.value = "";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const callDocRef = doc(db, "rooms", ROOM_ID, "call", "room");
+    const callerIceCol = collection(db, "rooms", ROOM_ID, "call", "room", "callerCandidates");
+    const calleeIceCol = collection(db, "rooms", ROOM_ID, "call", "room", "calleeCandidates");
+
+    function clearDisconnectTimer() { if (disconnectTimer) { clearTimeout(disconnectTimer); disconnectTimer = null; } }
+    async function clearSubcollection(colRef) { const snap = await getDocs(colRef); await Promise.all(snap.docs.map((d) => deleteDoc(d.ref).catch(() => {}))); }
+    function applyOpusBitrate(sdp, bitrateKbps = 32) {
+      if (!sdp) return sdp;
+      const bps = bitrateKbps * 1000;
+      return sdp.replace(/(a=fmtp:(\d+)\s+[^\r\n]*)/g, (line) => !line.includes("minptime") ? line : (line.includes("maxaveragebitrate") ? line.replace(/maxaveragebitrate=\d+/, `maxaveragebitrate=${bps}`) : `${line};maxaveragebitrate=${bps};usedtx=1`));
+    }
+    async function acquireMedia(mode) {
+      const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 };
+      if (mode === "video") {
+        try { return { stream: await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } } }), resolvedMode: "video" }; }
+        catch (_) { return { stream: await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false }), resolvedMode: "audio" }; }
+      }
+      return { stream: await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false }), resolvedMode: "audio" };
+    }
+    async function createPeer(isCaller, mode) {
+      if (pc) { pc.close(); pc = null; }
+      let resolvedMode = mode;
+      if (!localStream) { const acquired = await acquireMedia(mode); localStream = acquired.stream; resolvedMode = acquired.resolvedMode; }
+      remoteStream = new MediaStream(); remoteVideo.muted = false; applyVideoLayout();
+      pc = new RTCPeerConnection(buildRtcConfig()); remoteIceQueue = [];
+      localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+      if (isCaller) bindDataChannel(pc.createDataChannel("ab-p2p", { ordered: true }));
+      else pc.ondatachannel = (ev) => bindDataChannel(ev.channel);
+      pc.ontrack = (ev) => {
+        if (ev.streams && ev.streams[0]) remoteStream = ev.streams[0];
+        else if (ev.track && !remoteStream.getTracks().some((t) => t.id === ev.track.id)) remoteStream.addTrack(ev.track);
+        applyVideoLayout(); remoteVideo.play().catch(() => {});
+      };
+      const targetIceCol = isCaller ? callerIceCol : calleeIceCol;
+      pc.onicecandidate = (ev) => { if (ev.candidate && pc && pc.signalingState !== "closed") addDoc(targetIceCol, ev.candidate.toJSON()).catch(() => {}); };
+      pc.oniceconnectionstatechange = async () => {
+        if (!pc) return;
+        const st = pc.iceConnectionState; callStats.textContent = `ICE: ${st}`;
+        if (st === "connected" || st === "completed") { clearDisconnectTimer(); callStateText.textContent = (activeCallMode === "video" ? "Video: " : "Voice: ") + "Connected"; remoteVideo.play().catch(() => {}); if (!timerInterval) startCallTimer(); }
+        else if (st === "disconnected") {
+          callStateText.textContent = "Reconnecting..."; clearDisconnectTimer();
+          disconnectTimer = setTimeout(async () => {
+            if (!pc || pc.iceConnectionState === "connected") return;
+            try { if (isCaller && pc.restartIce && pc.signalingState === "stable") { const offer = await pc.createOffer({ iceRestart: true }); offer.sdp = applyOpusBitrate(offer.sdp, 32); await pc.setLocalDescription(offer); await setDoc(callDocRef, { ...latestCallData, offer: { type: offer.type, sdp: offer.sdp }, updatedAt: Date.now() }, { merge: true }); } } catch (_) {}
+          }, 4000);
+        } else if (st === "failed") { clearDisconnectTimer(); await cleanupCall(true); }
+      };
+      return resolvedMode;
+    }
+    function watchRemoteIce(isCaller) {
+      if (unsubRemoteIce) { unsubRemoteIce(); unsubRemoteIce = null; }
+      const remoteCol = isCaller ? calleeIceCol : callerIceCol; const seen = new Set();
+      unsubRemoteIce = onSnapshot(remoteCol, async (snap) => {
+        for (const change of snap.docChanges()) {
+          if (change.type !== "added" || seen.has(change.doc.id)) continue;
+          seen.add(change.doc.id);
+          const cand = new RTCIceCandidate(change.doc.data());
+          if (pc && pc.remoteDescription && pc.signalingState !== "closed") await pc.addIceCandidate(cand).catch(() => {});
+          else remoteIceQueue.push(cand);
+        }
+      });
+    }
+    async function flushRemoteIce() { if (!pc || !pc.remoteDescription) return; while (remoteIceQueue.length > 0) await pc.addIceCandidate(remoteIceQueue.shift()).catch(() => {}); }
+    async function startOutgoingCall(mode) {
+      if (callBusy || !auth.currentUser) return;
+      if (latestCallData && latestCallData.status === "ringing" && latestCallData.caller !== auth.currentUser.email) { userSub.textContent = "Incoming call — tap Accept"; return; }
+      callBusy = true;
+      try {
+        await cleanupCall(false); await clearSubcollection(callerIceCol); await clearSubcollection(calleeIceCol);
+        const resolvedMode = await createPeer(true, mode); activeCallMode = resolvedMode; watchRemoteIce(true);
+        const callId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; activeCallId = callId;
+        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: resolvedMode === "video" });
+        offer.sdp = applyOpusBitrate(offer.sdp, 32); await pc.setLocalDescription(offer);
+        await setDoc(callDocRef, { callId, mode: resolvedMode, caller: auth.currentUser.email, offer: { type: offer.type, sdp: offer.sdp }, answer: null, status: "ringing", updatedAt: Date.now() });
+        showCallDock(mode === "video" && resolvedMode === "audio" ? "Audio fallback..." : "Calling...", resolvedMode);
+      } catch (err) { await cleanupCall(false); userSub.textContent = "Call error: " + err.message; }
+      finally { callBusy = false; }
+    }
+    voiceBtn.addEventListener("click", () => startOutgoingCall("audio"));
+    videoBtn.addEventListener("click", () => startOutgoingCall("video"));
+    acceptCallBtn.addEventListener("click", async () => {
+      if (callBusy || !latestCallData?.offer || !auth.currentUser) return;
+      callBusy = true;
+      try {
+        const requestedMode = latestCallData.mode === "video" ? "video" : "audio"; incomingBox.style.display = "none"; activeCallId = latestCallData.callId || null;
+        const resolvedMode = await createPeer(false, requestedMode); activeCallMode = resolvedMode; watchRemoteIce(false);
+        await pc.setRemoteDescription(new RTCSessionDescription(latestCallData.offer)); await flushRemoteIce();
+        const answer = await pc.createAnswer(); answer.sdp = applyOpusBitrate(answer.sdp, 32); await pc.setLocalDescription(answer);
+        await setDoc(callDocRef, { ...latestCallData, answer: { type: answer.type, sdp: answer.sdp }, status: "connected", updatedAt: Date.now() });
+        showCallDock("Connected", resolvedMode); remoteVideo.play().catch(() => {}); startCallTimer();
+      } catch (err) { await cleanupCall(false); userSub.textContent = "Accept error: " + err.message; }
+      finally { callBusy = false; }
+    });
+    declineCallBtn.addEventListener("click", async () => { incomingBox.style.display = "none"; await cleanupCall(true); });
+    function toggleMute() { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; }); muteBtn.textContent = isMuted ? "Muted" : "Mute"; muteBtn.classList.toggle("active", isMuted); fsMuteBtn.textContent = isMuted ? "Muted" : "Mute"; }
+    muteBtn.addEventListener("click", toggleMute); fsMuteBtn.addEventListener("click", toggleMute);
+    camBtn.addEventListener("click", () => { if (!localStream) return; const videoTracks = localStream.getVideoTracks(); if (!videoTracks.length) return; camOff = !camOff; videoTracks.forEach((t) => { t.enabled = !camOff; }); camBtn.textContent = camOff ? "Cam ON" : "Cam OFF"; camBtn.classList.toggle("off", camOff); });
+    async function flipCamera() {
+      if (!pc || !localStream || !localStream.getVideoTracks().length) return;
+      const prevFacing = facingMode; facingMode = facingMode === "user" ? "environment" : "user";
+      try {
+        const nextStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        const nextTrack = nextStream.getVideoTracks()[0]; const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
+        if (sender && nextTrack) await sender.replaceTrack(nextTrack);
+        localStream.getVideoTracks().forEach((t) => { t.stop(); localStream.removeTrack(t); });
+        localStream.addTrack(nextTrack); applyVideoLayout();
+      } catch (_) { facingMode = prevFacing; }
+    }
+    flipBtn.addEventListener("click", flipCamera); fsFlipBtn.addEventListener("click", flipCamera);
+    spkBtn.addEventListener("click", async () => {
+      speakerBoost = !speakerBoost; spkBtn.textContent = speakerBoost ? "Spk ON" : "Speaker";
+      if (remoteVideo && typeof remoteVideo.setSinkId === "function") {
+        try { const devices = await navigator.mediaDevices.enumerateDevices(); const outputs = devices.filter((d) => d.kind === "audiooutput"); const target = speakerBoost ? outputs.find((d) => /speaker|loud/i.test(d.label)) : outputs.find((d) => /earpiece|communications|default/i.test(d.label)); if (target) await remoteVideo.setSinkId(target.deviceId); } catch (_) {}
+      }
+    });
+    function listenCall(myEmail) {
+      if (unsubCall) unsubCall();
+      unsubCall = onSnapshot(callDocRef, async (snap) => {
+        if (!snap.exists()) { incomingBox.style.display = "none"; stopRingAlert(); return; }
+        const data = snap.data(); latestCallData = data;
+        if (!data.offer || data.status === "ended") { incomingBox.style.display = "none"; stopRingAlert(); if (pc) await cleanupCall(false); return; }
+        if (data.updatedAt && data.updatedAt < CALL_START_TS - 120000 && !pc) return;
+        if (data.caller !== myEmail && !data.answer && !pc) {
+          incomingTitle.textContent = data.mode === "video" ? "Incoming Video Call" : "Incoming Voice Call";
+          incomingText.textContent = data.caller; incomingBox.style.display = "flex"; startRingAlert();
+        } else if (data.caller === myEmail && data.answer && pc && data.callId === activeCallId && pc.signalingState === "have-local-offer") {
+          incomingBox.style.display = "none"; stopRingAlert();
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {}); await flushRemoteIce();
+          callStateText.textContent = (activeCallMode === "video" ? "Video: " : "Voice: ") + "Connected"; remoteVideo.play().catch(() => {}); if (!timerInterval) startCallTimer();
+        }
+      });
+    }
+    async function cleanupCall(resetDoc = true) {
+      stopRingAlert(); clearDisconnectTimer();
+      if (unsubRemoteIce) { unsubRemoteIce(); unsubRemoteIce = null; }
+      if (dataChannel) { try { dataChannel.close(); } catch (_) {} dataChannel = null; }
+      if (pc) { pc.ontrack = null; pc.onicecandidate = null; pc.oniceconnectionstatechange = null; pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+      localVideo.srcObject = null; remoteVideo.srcObject = null; remoteStream = null;
+      remoteIceQueue = []; activeCallId = null; incomingBox.style.display = "none"; hideCallDock();
+      if (resetDoc && auth.currentUser) {
+        try { await setDoc(callDocRef, { offer: null, answer: null, status: "ended", updatedAt: Date.now() }); await clearSubcollection(callerIceCol); await clearSubcollection(calleeIceCol); } catch (_) {}
+      }
+    }
+    hangupBtn.addEventListener("click", () => cleanupCall(true));
+  </script>
+</body>
+</html>
