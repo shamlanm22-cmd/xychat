@@ -101,12 +101,31 @@
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
     }
-    .peer-info { min-width: 0; }
-    .peer-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .peer-sub { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .presence-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; display: inline-block; flex-shrink: 0; }
-    .presence-dot.online { background: var(--ok); }
-    .typing-text { color: #34d399; font-weight: 600; }
+    .peer-info { min-width: 0; flex: 1; }
+    .peer-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .peer-sub { display: flex; align-items: center; min-width: 0; }
+
+    /* Oval Green Status Pill */
+    .status-oval {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 11px; border-radius: 999px;
+      background: #16a34a; color: #ffffff;
+      border: 1px solid rgba(187, 247, 208, 0.45);
+      box-shadow: 0 2px 10px rgba(22, 163, 74, 0.35);
+      font-size: 0.72rem; font-weight: 700; line-height: 1.2;
+      white-space: nowrap; flex-shrink: 0; max-width: 100%;
+    }
+    .status-oval.offline {
+      background: #15803d; opacity: 0.95;
+    }
+    .status-oval.typing {
+      background: #059669;
+    }
+    .presence-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #dcfce7; display: inline-block; flex-shrink: 0;
+    }
+
     .top-btns { display: flex; gap: 4px; flex-shrink: 0; }
     .pill-btn {
       border: 1px solid var(--border); background: var(--surface-2); color: #fff;
@@ -202,10 +221,10 @@
       color: #cbd5e1; font-size: 0.72rem; font-weight: 600;
     }
     .msg {
-      max-width: 82%; padding: 10px 14px; border-radius: 18px;
+      max-width: 84%; padding: 10px 14px; border-radius: 18px;
       background: var(--peer-bg); color: #F1F5F9;
       border: 1.5px solid var(--gold-border);
-      font-size: 15px; line-height: 1.5; word-break: break-word;
+      font-size: 17px; line-height: 1.5; word-break: break-word;
       align-self: flex-start; border-bottom-left-radius: 6px;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 0 rgba(120,88,12,0.55), 0 8px 18px rgba(0,0,0,0.35);
       transition: box-shadow 0.25s ease, transform 0.25s ease;
@@ -235,6 +254,7 @@
       cursor: pointer;
     }
     .msg-quote-sender { font-weight: 700; color: var(--gold-bright); font-size: 11px; }
+    .msg-body { font-size: 17px; line-height: 1.5; }
     .msg-edited { font-size: 0.72rem; color: #94a3b8; margin-left: 5px; font-style: italic; }
     .msg-reactions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
     .react-chip {
@@ -245,7 +265,7 @@
       display: flex; align-items: center; justify-content: flex-end; gap: 6px;
       margin-top: 5px; font-size: 11px; line-height: 1.2; flex-wrap: wrap;
     }
-    .msg-ttl { color: #fbbf24; opacity: 0.9; font-variant-numeric: tabular-nums; }
+    .msg-ttl { color: #fbbf24; opacity: 0.95; font-variant-numeric: tabular-nums; font-weight: 700; }
     .msg-time { color: #CBD5E1; opacity: 0.85; font-variant-numeric: tabular-nums; }
     .msg-receipt { font-weight: 700; }
     .msg-receipt.sent { color: #F8FAFC; opacity: 0.9; }
@@ -274,7 +294,7 @@
       display: flex; align-items: center; gap: 8px; padding: 10px 12px;
       background: var(--surface); border-top: 1px solid var(--border);
     }
-    .composer input[type="text"] { flex: 1; margin: 0; padding: 10px 14px; border-radius: 999px; border: 1.6px solid var(--gold-border); }
+    .composer input[type="text"] { flex: 1; margin: 0; padding: 10px 14px; border-radius: 999px; border: 1.6px solid var(--gold-border); font-size: 16px; }
     .composer button {
       border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 700; color: #fff;
       cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -288,7 +308,7 @@
       <div class="login-box">
         <div class="app-icon">AB</div>
         <h1>AB Connect Pro</h1>
-        <div class="subtitle">Private 2-User Chat • 1h Seen Auto-Clear</div>
+        <div class="subtitle">Private 2-User Chat • 20s Seen Auto-Clear</div>
 
         <div class="theme-row">
           <button class="theme-dot active" type="button" data-theme="ocean" title="Ocean Blue"></button>
@@ -310,7 +330,7 @@
           </label>
 
           <label for="partnerInput">Partner Display Name</label>
-          <input id="partnerInput" type="text" value="Account" />
+          <input id="partnerInput" type="text" value="krfb2" />
 
           <details class="details-box">
             <summary>Optional TURN Server (4G/5G NAT Relay)</summary>
@@ -334,8 +354,10 @@
         <div class="peer-info">
           <div class="peer-name" id="peerTitle">AB Connect</div>
           <div class="peer-sub">
-            <span class="presence-dot" id="presenceDot"></span>
-            <span id="userSub">Ready</span>
+            <span class="status-oval offline" id="statusOval">
+              <span class="presence-dot" id="presenceDot"></span>
+              <span id="userSub">Offline</span>
+            </span>
           </div>
         </div>
         <div class="top-btns">
@@ -347,7 +369,7 @@
       </div>
 
       <div class="theme-bar">
-        <span>Auto-Clear: 1h after Seen</span>
+        <span>Auto-Clear: 20s after Seen</span>
         <div class="theme-pills">
           <button class="theme-pill active" type="button" data-theme="ocean">Ocean</button>
           <button class="theme-pill" type="button" data-theme="emerald">Emerald</button>
@@ -450,14 +472,14 @@
     ];
 
     const ROOM_ID = "ab-private-room-v2";
-    const SEEN_TTL_1H_MS = 60 * 60 * 1000;
+    const SEEN_TTL_MS = 20 * 1000;
     const UNSEEN_MAX_24H_MS = 24 * 60 * 60 * 1000;
     const MAX_P2P_FILE_BYTES = 2 * 1024 * 1024;
     const CALL_START_TS = Date.now();
     const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
     const DISPLAY_NAMES = {
-      "xychat1@chat.com": "Audit",
-      "xychat2@chat.com": "Account"
+      "xychat1@chat.com": "shy1",
+      "xychat2@chat.com": "krfb2"
     };
 
     function isAllowedUser(email) {
@@ -523,6 +545,7 @@
     turnPassInput.value = localStorage.getItem("ab_turn_pass_v2") || "";
 
     const peerTitle = document.getElementById("peerTitle");
+    const statusOval = document.getElementById("statusOval");
     const userSub = document.getElementById("userSub");
     const presenceDot = document.getElementById("presenceDot");
     const messagesEl = document.getElementById("messages");
@@ -602,13 +625,13 @@
 
     function isExpiredMsg(m, now = Date.now()) {
       const created = m.createdAtMs || 0;
-      if (m.readAt) return (now - m.readAt) >= SEEN_TTL_1H_MS;
+      if (m.readAt) return (now - m.readAt) >= SEEN_TTL_MS;
       return created > 0 && (now - created) >= UNSEEN_MAX_24H_MS;
     }
     function remainingSeenLabel(readAt, now = Date.now()) {
       if (!readAt) return "";
-      const mins = Math.ceil(Math.max(0, SEEN_TTL_1H_MS - (now - readAt)) / 60000);
-      return mins <= 1 ? "<1m left" : `${mins}m left`;
+      const secs = Math.ceil(Math.max(0, SEEN_TTL_MS - (now - readAt)) / 1000);
+      return `${secs}s left`;
     }
     function dayKeyIST(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); }
     function dayLabelIST(ms) {
@@ -623,7 +646,7 @@
       return new Date(ms).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
     }
     function formatLastSeen(ms) {
-      if (!ms) return "Offline";
+      if (!ms) return "Last seen offline";
       const timeStr = formatMsgTime(ms);
       const key = dayKeyIST(ms);
       if (key === dayKeyIST(Date.now())) return `Last seen today ${timeStr}`;
@@ -633,10 +656,17 @@
     }
     function updateStatusLine() {
       if (!currentUserEmail) return;
-      presenceDot.classList.toggle("online", peerOnlineState);
-      if (peerTypingState) userSub.innerHTML = `<span class="typing-text">Typing...</span>`;
-      else if (peerOnlineState) userSub.textContent = "Online";
-      else userSub.textContent = formatLastSeen(peerLastSeenMs);
+      statusOval.classList.remove("online", "offline", "typing");
+      if (peerTypingState) {
+        statusOval.classList.add("typing");
+        userSub.textContent = "Typing...";
+      } else if (peerOnlineState) {
+        statusOval.classList.add("online");
+        userSub.textContent = "Online";
+      } else {
+        statusOval.classList.add("offline");
+        userSub.textContent = formatLastSeen(peerLastSeenMs);
+      }
     }
 
     function appendFooter(div, timeMs, isMine, isSeen, readAt) {
@@ -700,7 +730,7 @@
       const trimmed = nextText.trim();
       if (!trimmed || trimmed === msg.text) return;
       try { await updateDoc(doc(db, "rooms", ROOM_ID, "messages", msg.id), { text: trimmed, editedAt: Date.now() }); }
-      catch (err) { userSub.textContent = "Edit failed: " + (err.code || err.message); }
+      catch (err) { userSub.textContent = "Edit failed"; }
     }
 
     async function handleDeleteMessage(msg) {
@@ -718,7 +748,7 @@
       if (current[currentUserEmail] === emoji) delete current[currentUserEmail];
       else current[currentUserEmail] = emoji;
       try { await updateDoc(doc(db, "rooms", ROOM_ID, "messages", msg.id), { reactions: current }); }
-      catch (err) { userSub.textContent = "Reaction failed: " + (err.code || err.message); }
+      catch (err) { userSub.textContent = "Reaction failed"; }
     }
 
     async function copyMsgText(text, btn) {
@@ -818,6 +848,7 @@
         }
 
         const body = document.createElement("div");
+        body.className = "msg-body";
         body.textContent = m.text || "";
         if (m.editedAt) {
           const ed = document.createElement("span");
@@ -1069,12 +1100,12 @@
         currentUserEmail = email;
         const defaultPartner = currentUserEmail === ALLOWED_USERS[0] ? labelForSender(ALLOWED_USERS[1]) : labelForSender(ALLOWED_USERS[0]);
         peerTitle.textContent = localStorage.getItem("ab_partner_name_v2") || defaultPartner;
-        userSub.textContent = currentUserEmail;
         showScreen("chat");
+        updateStatusLine();
         const localItems = readLocalCache(currentUserEmail);
         cachedDocs = localItems; renderMessages(currentUserEmail, localItems);
         subscribeMessages(currentUserEmail); listenCall(currentUserEmail); startPresence(currentUserEmail);
-        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 60000);
+        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 1000);
       } else { currentUserEmail = ""; detachListeners(); latestCallData = null; loadSavedCreds(); showScreen("login"); }
     });
 
@@ -1103,7 +1134,7 @@
             updateDoc(doc(db, "rooms", ROOM_ID, "messages", d.id), { readAt: Date.now(), readBy: myEmail }).catch(() => { markedSeenIds.delete(d.id); });
           }
         });
-      }, (err) => { userSub.textContent = "Chat sync: " + (err.code || err.message); renderMessages(myEmail, readLocalCache(myEmail)); });
+      }, (err) => { userSub.textContent = "Sync error"; renderMessages(myEmail, readLocalCache(myEmail)); });
     }
 
     clearChatBtn.addEventListener("click", async () => {
@@ -1129,7 +1160,7 @@
           sender: user.email, text, createdAt: serverTimestamp(), createdAtMs: nowMs,
           readAt: null, readBy: null, editedAt: null, deleted: false, replyTo: quote, reactions: {}
         });
-      } catch (err) { userSub.textContent = "Send failed: " + (err.code || err.message); }
+      } catch (err) { userSub.textContent = "Send failed"; }
     });
 
     function bindDataChannel(dc) {
@@ -1155,7 +1186,7 @@
         const payload = { type: "file", sender: user.email, fileName: file.name, fileSize: file.size, fileData: reader.result, createdAtMs: Date.now() };
         p2pFiles.push(payload); renderMessages(user.email, cachedDocs);
         if (dataChannel && dataChannel.readyState === "open") dataChannel.send(JSON.stringify(payload));
-        else userSub.textContent = "Call/Video കണക്ട് ആകുമ്പോൾ ഫയൽ P2P ആയി അയക്കാം";
+        else userSub.textContent = "P2P ready in call";
         fileInput.value = "";
       };
       reader.readAsDataURL(file);
@@ -1226,7 +1257,7 @@
     async function flushRemoteIce() { if (!pc || !pc.remoteDescription) return; while (remoteIceQueue.length > 0) await pc.addIceCandidate(remoteIceQueue.shift()).catch(() => {}); }
     async function startOutgoingCall(mode) {
       if (callBusy || !auth.currentUser) return;
-      if (latestCallData && latestCallData.status === "ringing" && latestCallData.caller !== auth.currentUser.email) { userSub.textContent = "Incoming call — tap Accept"; return; }
+      if (latestCallData && latestCallData.status === "ringing" && latestCallData.caller !== auth.currentUser.email) { userSub.textContent = "Incoming call"; return; }
       callBusy = true;
       try {
         await cleanupCall(false); await clearSubcollection(callerIceCol); await clearSubcollection(calleeIceCol);
@@ -1236,7 +1267,7 @@
         offer.sdp = applyOpusBitrate(offer.sdp, 32); await pc.setLocalDescription(offer);
         await setDoc(callDocRef, { callId, mode: resolvedMode, caller: auth.currentUser.email, offer: { type: offer.type, sdp: offer.sdp }, answer: null, status: "ringing", updatedAt: Date.now() });
         showCallDock(mode === "video" && resolvedMode === "audio" ? "Audio fallback..." : "Calling...", resolvedMode);
-      } catch (err) { await cleanupCall(false); userSub.textContent = "Call error: " + err.message; }
+      } catch (err) { await cleanupCall(false); userSub.textContent = "Call error"; }
       finally { callBusy = false; }
     }
     voiceBtn.addEventListener("click", () => startOutgoingCall("audio"));
@@ -1251,7 +1282,7 @@
         const answer = await pc.createAnswer(); answer.sdp = applyOpusBitrate(answer.sdp, 32); await pc.setLocalDescription(answer);
         await setDoc(callDocRef, { ...latestCallData, answer: { type: answer.type, sdp: answer.sdp }, status: "connected", updatedAt: Date.now() });
         showCallDock("Connected", resolvedMode); remoteVideo.play().catch(() => {}); startCallTimer();
-      } catch (err) { await cleanupCall(false); userSub.textContent = "Accept error: " + err.message; }
+      } catch (err) { await cleanupCall(false); userSub.textContent = "Accept error"; }
       finally { callBusy = false; }
     });
     declineCallBtn.addEventListener("click", async () => { incomingBox.style.display = "none"; await cleanupCall(true); });
