@@ -11,7 +11,7 @@
       --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b;
       --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --accent-2: #2563eb;
       --border: rgba(148, 163, 184, 0.16); --danger: #ef4444; --ok: #10b981;
-      --mine-bg: #0F172A; --peer-bg: #1E293B; --ring: rgba(59, 130, 246, 0.28);
+      --mine-bg: #064e3b; --peer-bg: #065f46; --ring: rgba(59, 130, 246, 0.28);
       --gold-border: #d4af37; --gold-bright: #f5d77f; --gold-glow: rgba(212, 175, 55, 0.34);
     }
     body[data-theme="ocean"] { --bg: #0b1220; --bg-glow: #172b4e; --surface: #131f36; --surface-2: #1b2c4b; --accent: #3b82f6; --accent-2: #2563eb; --ring: rgba(59, 130, 246, 0.28); }
@@ -308,7 +308,7 @@
       <div class="login-box">
         <div class="app-icon">AB</div>
         <h1>AB Connect Pro</h1>
-        <div class="subtitle">Private 2-User Chat • 20s Seen Auto-Clear</div>
+        <div class="subtitle">Private 2-User Chat • 24h Auto-Clear</div>
 
         <div class="theme-row">
           <button class="theme-dot active" type="button" data-theme="ocean" title="Ocean Blue"></button>
@@ -369,7 +369,7 @@
       </div>
 
       <div class="theme-bar">
-        <span>Auto-Clear: 20s after Seen</span>
+        <span>Auto-Clear: 24h after Send</span>
         <div class="theme-pills">
           <button class="theme-pill active" type="button" data-theme="ocean">Ocean</button>
           <button class="theme-pill" type="button" data-theme="emerald">Emerald</button>
@@ -472,8 +472,7 @@
     ];
 
     const ROOM_ID = "ab-private-room-v2";
-    const SEEN_TTL_MS = 20 * 1000;
-    const UNSEEN_MAX_24H_MS = 24 * 60 * 60 * 1000;
+    const MSG_TTL_24H_MS = 24 * 60 * 60 * 1000;
     const MAX_P2P_FILE_BYTES = 2 * 1024 * 1024;
     const CALL_START_TS = Date.now();
     const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
@@ -625,13 +624,14 @@
 
     function isExpiredMsg(m, now = Date.now()) {
       const created = m.createdAtMs || 0;
-      if (m.readAt) return (now - m.readAt) >= SEEN_TTL_MS;
-      return created > 0 && (now - created) >= UNSEEN_MAX_24H_MS;
+      return created > 0 && (now - created) >= MSG_TTL_24H_MS;
     }
-    function remainingSeenLabel(readAt, now = Date.now()) {
-      if (!readAt) return "";
-      const secs = Math.ceil(Math.max(0, SEEN_TTL_MS - (now - readAt)) / 1000);
-      return `${secs}s left`;
+    function remaining24hLabel(createdAtMs, now = Date.now()) {
+      if (!createdAtMs) return "";
+      const remMs = Math.max(0, MSG_TTL_24H_MS - (now - createdAtMs));
+      const hrs = Math.floor(remMs / 3600000);
+      const mins = Math.ceil((remMs % 3600000) / 60000);
+      return hrs > 0 ? `${hrs}h left` : `${Math.max(1, mins)}m left`;
     }
     function dayKeyIST(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); }
     function dayLabelIST(ms) {
@@ -669,17 +669,17 @@
       }
     }
 
-    function appendFooter(div, timeMs, isMine, isSeen, readAt) {
+    function appendFooter(div, timeMs, isMine, isSeen) {
       const footer = document.createElement("div");
       footer.className = "msg-footer";
-      if (isSeen) {
-        const ttl = document.createElement("span");
-        ttl.className = "msg-ttl"; ttl.textContent = remainingSeenLabel(readAt);
-        footer.appendChild(ttl);
-      }
+      const ttl = document.createElement("span");
+      ttl.className = "msg-ttl"; ttl.textContent = remaining24hLabel(timeMs);
+      footer.appendChild(ttl);
+
       const timeEl = document.createElement("span");
       timeEl.className = "msg-time"; timeEl.textContent = formatMsgTime(timeMs);
       footer.appendChild(timeEl);
+
       if (isMine) {
         const receipt = document.createElement("span");
         receipt.className = "msg-receipt " + (isSeen ? "seen" : "sent");
@@ -717,7 +717,7 @@
           snap.forEach((d) => {
             const data = d.data();
             const ts = data.createdAtMs || (data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now());
-            if (data.deleted || isExpiredMsg({ createdAtMs: ts, readAt: data.readAt || null }, now)) deleteDoc(d.ref).catch(() => {});
+            if (data.deleted || isExpiredMsg({ createdAtMs: ts }, now)) deleteDoc(d.ref).catch(() => {});
           });
         })
         .catch(() => {});
@@ -874,7 +874,7 @@
           }
         }
 
-        appendFooter(div, ms, isMine, Boolean(m.readAt), m.readAt);
+        appendFooter(div, ms, isMine, Boolean(m.readAt));
         frag.appendChild(div);
       });
 
@@ -898,7 +898,7 @@
         const sizeLabel = f.fileSize ? ` (${formatBytes(f.fileSize)})` : "";
         link.textContent = `📎 ${f.fileName}${sizeLabel}`; link.style.color = "#e2e8f0";
         div.appendChild(link);
-        appendFooter(div, ms, false, false, null);
+        appendFooter(div, ms, false, false);
         frag.appendChild(div);
       });
 
@@ -1105,7 +1105,7 @@
         const localItems = readLocalCache(currentUserEmail);
         cachedDocs = localItems; renderMessages(currentUserEmail, localItems);
         subscribeMessages(currentUserEmail); listenCall(currentUserEmail); startPresence(currentUserEmail);
-        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 1000);
+        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 60000);
       } else { currentUserEmail = ""; detachListeners(); latestCallData = null; loadSavedCreds(); showScreen("login"); }
     });
 
