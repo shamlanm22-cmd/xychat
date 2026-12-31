@@ -298,8 +298,8 @@
         </div>
 
         <form id="loginForm" autocomplete="on" novalidate>
-          <label for="emailInput">Email (A or B only)</label>
-          <input id="emailInput" name="username" type="email" autocomplete="username" value="app-a@abconnect.example" required />
+          <label for="emailInput">Email (xychat1 or xychat2 only)</label>
+          <input id="emailInput" name="username" type="email" autocomplete="username" value="xychat1@chat.com" required />
 
           <label for="passwordInput">New Password</label>
           <input id="passwordInput" name="password" type="password" autocomplete="current-password" required />
@@ -325,7 +325,7 @@
           <button id="signInBtn" class="btn-primary" type="submit">Sign In</button>
           <div id="loginErr" role="alert"></div>
         </form>
-        <div class="footer-note">Private 2-User Build • Reset Password in Firebase</div>
+        <div class="footer-note">Project: xychat-515e0 • Private 2-User Build</div>
       </div>
     </section>
 
@@ -430,12 +430,13 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCvcX2OwCBbNEmHgPinjGCgVCWWK238V6Q",
-      authDomain: "messaging-app-17561.firebaseapp.com",
-      projectId: "messaging-app-17561",
-      storageBucket: "messaging-app-17561.firebasestorage.app",
-      messagingSenderId: "317734510803",
-      appId: "1:317734510803:web:9d02daeb1b7f539059b426"
+      apiKey: "AIzaSyDYNmuBoxH_bfM2sEbvttnYw0jGo_iMRc0",
+      authDomain: "xychat-515e0.firebaseapp.com",
+      projectId: "xychat-515e0",
+      storageBucket: "xychat-515e0.firebasestorage.app",
+      messagingSenderId: "88326326035",
+      appId: "1:88326326035:web:fdc6d58c85af4f13a1bce6",
+      measurementId: "G-HPGTYLKW27"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -444,8 +445,8 @@
     const db = getFirestore(app);
 
     const ALLOWED_USERS = [
-      "app-a@abconnect.example",
-      "app-b@abconnect.example"
+      "xychat1@chat.com",
+      "xychat2@chat.com"
     ];
 
     const ROOM_ID = "ab-private-room-v2";
@@ -455,8 +456,8 @@
     const CALL_START_TS = Date.now();
     const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
     const DISPLAY_NAMES = {
-      "app-a@abconnect.example": "Audit",
-      "app-b@abconnect.example": "Account"
+      "xychat1@chat.com": "Audit",
+      "xychat2@chat.com": "Account"
     };
 
     function isAllowedUser(email) {
