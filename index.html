@@ -59,6 +59,13 @@
       white-space: nowrap; user-select: none;
       text-align: center; line-height: 2.6;
     }
+    .watermark-face {
+      position: absolute; inset: 0; z-index: 1;
+      pointer-events: none;
+      background: url("./face.png") center / cover no-repeat;
+      filter: grayscale(100%) contrast(1.06);
+      opacity: 0.6;
+    }
 
     .screen { display: none; flex: 1; flex-direction: column; min-height: 0; position: relative; z-index: 2; }
     .screen.active { display: flex; animation: fadeIn 0.16s ease-out; }
@@ -323,6 +330,7 @@
 </head>
 <body data-theme="ocean">
   <div class="phone-frame">
+    <div class="watermark-face" aria-hidden="true"></div>
     <div class="watermark-layer" aria-hidden="true">
       <div class="watermark-text">
         HAPPY NEW YEAR 2027<br />
@@ -335,7 +343,7 @@
       <div class="login-box">
         <div class="app-icon">AB</div>
         <h1>AB Connect Pro</h1>
-        <div class="subtitle">Private 2-User Chat • 24h Auto-Clear Option</div>
+        <div class="subtitle">Private 2-User Chat • 6m Auto-Clear Option</div>
 
         <div class="theme-row">
           <button class="theme-dot active" type="button" data-theme="ocean" title="Ocean Blue"></button>
@@ -396,7 +404,7 @@
       </div>
 
       <div class="theme-bar">
-        <button id="autoDelToggleBtn" class="auto-del-btn" type="button">24h Auto-Del: ON</button>
+        <button id="autoDelToggleBtn" class="auto-del-btn" type="button">6m Auto-Del: ON</button>
         <div class="theme-pills">
           <button class="theme-pill active" type="button" data-theme="ocean">Ocean</button>
           <button class="theme-pill" type="button" data-theme="emerald">Emerald</button>
@@ -499,7 +507,7 @@
     ];
 
     const ROOM_ID = "ab-private-room-v2";
-    const MSG_TTL_24H_MS = 24 * 60 * 60 * 1000;
+    const MSG_TTL_6M_MS = 6 * 60 * 1000;
     const MAX_P2P_FILE_BYTES = 2 * 1024 * 1024;
     const CALL_START_TS = Date.now();
     const VALID_THEMES = ["ocean", "emerald", "sunset", "violet"];
@@ -508,22 +516,22 @@
       "xychat2@chat.com": "krfb2"
     };
 
-    const AUTO_DEL_KEY = "ab_auto_del_24h_v2";
-    let autoDelete24h = localStorage.getItem(AUTO_DEL_KEY) !== "false";
+    const AUTO_DEL_KEY = "ab_auto_del_6m_v2";
+    let autoDelete6m = localStorage.getItem(AUTO_DEL_KEY) !== "false";
 
     const autoDelToggleBtn = document.getElementById("autoDelToggleBtn");
     function syncAutoDelButton() {
-      autoDelToggleBtn.textContent = autoDelete24h ? "24h Auto-Del: ON" : "24h Auto-Del: OFF";
-      autoDelToggleBtn.classList.toggle("off", !autoDelete24h);
+      autoDelToggleBtn.textContent = autoDelete6m ? "6m Auto-Del: ON" : "6m Auto-Del: OFF";
+      autoDelToggleBtn.classList.toggle("off", !autoDelete6m);
     }
     syncAutoDelButton();
 
     autoDelToggleBtn.addEventListener("click", () => {
-      autoDelete24h = !autoDelete24h;
-      localStorage.setItem(AUTO_DEL_KEY, String(autoDelete24h));
+      autoDelete6m = !autoDelete6m;
+      localStorage.setItem(AUTO_DEL_KEY, String(autoDelete6m));
       syncAutoDelButton();
       if (currentUserEmail) {
-        if (autoDelete24h) purgeExpiredLocalAndServer(currentUserEmail);
+        if (autoDelete6m) purgeExpiredLocalAndServer(currentUserEmail);
         else renderMessages(currentUserEmail, cachedDocs);
       }
     });
@@ -670,17 +678,17 @@
     cancelReplyBtn.addEventListener("click", () => setReplyTarget(null));
 
     function isExpiredMsg(m, now = Date.now()) {
-      if (!autoDelete24h) return false;
+      if (!autoDelete6m) return false;
       const created = m.createdAtMs || 0;
-      return created > 0 && (now - created) >= MSG_TTL_24H_MS;
+      return created > 0 && (now - created) >= MSG_TTL_6M_MS;
     }
-    function remaining24hLabel(createdAtMs, now = Date.now()) {
-      if (!autoDelete24h) return "24h OFF";
+    function remaining6mLabel(createdAtMs, now = Date.now()) {
+      if (!autoDelete6m) return "6m OFF";
       if (!createdAtMs) return "";
-      const remMs = Math.max(0, MSG_TTL_24H_MS - (now - createdAtMs));
-      const hrs = Math.floor(remMs / 3600000);
-      const mins = Math.ceil((remMs % 3600000) / 60000);
-      return hrs > 0 ? `${hrs}h left` : `${Math.max(1, mins)}m left`;
+      const remMs = Math.max(0, MSG_TTL_6M_MS - (now - createdAtMs));
+      const mins = Math.floor(remMs / 60000);
+      const secs = Math.floor((remMs % 60000) / 1000);
+      return `${mins}:${String(secs).padStart(2, "0")} left`;
     }
     function dayKeyIST(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); }
     function dayLabelIST(ms) {
@@ -722,7 +730,7 @@
       const footer = document.createElement("div");
       footer.className = "msg-footer";
       const ttl = document.createElement("span");
-      ttl.className = "msg-ttl"; ttl.textContent = remaining24hLabel(timeMs);
+      ttl.className = "msg-ttl"; ttl.textContent = remaining6mLabel(timeMs);
       footer.appendChild(ttl);
 
       const timeEl = document.createElement("span");
@@ -756,7 +764,7 @@
     }
 
     function purgeExpiredLocalAndServer(myEmail) {
-      if (!autoDelete24h) return;
+      if (!autoDelete6m) return;
       const now = Date.now();
       const freshLocal = readLocalCache(myEmail);
       cachedDocs = cachedDocs.filter((d) => !d.deleted && !isExpiredMsg(d, now));
@@ -1155,7 +1163,7 @@
         const localItems = readLocalCache(currentUserEmail);
         cachedDocs = localItems; renderMessages(currentUserEmail, localItems);
         subscribeMessages(currentUserEmail); listenCall(currentUserEmail); startPresence(currentUserEmail);
-        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 60000);
+        purgeTimer = setInterval(() => purgeExpiredLocalAndServer(currentUserEmail), 1000);
       } else { currentUserEmail = ""; detachListeners(); latestCallData = null; loadSavedCreds(); showScreen("login"); }
     });
 
@@ -1174,7 +1182,7 @@
             replyTo: m.replyTo || null, reactions: m.reactions || {}
           };
           if (item.deleted || isExpiredMsg(item, now)) {
-            if (autoDelete24h) deleteDoc(d.ref).catch(() => {});
+            if (autoDelete6m) deleteDoc(d.ref).catch(() => {});
             return;
           }
           docs.push(item);
